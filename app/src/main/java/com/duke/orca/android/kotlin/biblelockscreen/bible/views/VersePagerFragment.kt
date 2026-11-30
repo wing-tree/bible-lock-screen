@@ -118,10 +118,10 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         if (next !in 0 until versePagerAdapter.itemCount) return
 
         val fragment = verseFragmentAt(next) ?: return
-        val nativeAd = NativeAds.takeForSwipe() ?: return
+        val cardAd = NativeAds.takeForSwipe() ?: return
 
-        if (fragment.showAd(nativeAd).not()) {
-            NativeAds.putBackForSwipe(nativeAd)
+        if (fragment.showAd(cardAd).not()) {
+            NativeAds.putBackForSwipe(cardAd)
         }
     }
 
@@ -139,10 +139,10 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
             return
         }
 
-        val nativeAd = NativeAds.takeForOpen() ?: return
+        val cardAd = NativeAds.takeForOpen() ?: return
 
-        if (fragment.showAd(nativeAd).not()) {
-            NativeAds.putBackForOpen(nativeAd)
+        if (fragment.showAd(cardAd).not()) {
+            NativeAds.putBackForOpen(cardAd)
         }
     }
 

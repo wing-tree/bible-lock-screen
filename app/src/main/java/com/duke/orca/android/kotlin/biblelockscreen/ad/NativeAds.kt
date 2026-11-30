@@ -18,7 +18,14 @@ import com.unity3d.mediation.LevelPlayInitRequest
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
+// 구절 카드에 붙일 광고. 받아 둔 네이티브가 있으면 그것을, 없으면 그 자리에서 MREC 배너를 받아 붙인다.
+sealed interface CardAd {
+    class Native(val nativeAd: LevelPlayNativeAd) : CardAd
+    object Mrec : CardAd
+}
+
 // 잠금화면 구절 카드에 섞는 네이티브 광고. 하나를 받아 두고, 꺼내 가면 바로 다음 것을 받는다.
+// 네이티브는 채워지는 비율이 낮아, 차례가 왔는데 받아 둔 것이 없으면 MREC 로 대신한다(MREC 단위 ID 가 있을 때).
 // 잠금화면을 OPEN_INTERVAL 번 열 때마다 첫 카드에, 한 판 안에서는 연 횟수와 상관없이 SWIPE_INTERVAL 장마다 붙인다.
 // 새로 설치하고 GRACE_PERIOD 동안과 광고 제거를 산 뒤에는 네이티브·배너 모두 붙이지 않는다.
 object NativeAds {
@@ -141,7 +148,7 @@ object NativeAds {
     }
 
     // 첫 카드에 붙일 차례면 꺼내 준다.
-    fun takeForOpen(): LevelPlayNativeAd? {
+    fun takeForOpen(): CardAd? {
         if (isHeld || opens < OPEN_INTERVAL) return null
 
         return take()?.also { opens = 0 }
@@ -149,30 +156,37 @@ object NativeAds {
 
     // 넘긴 방향의 다음 카드가 SWIPE_INTERVAL 장째면 꺼내 준다.
     // 다음에 넘기면 광고 카드에 닿아 0 이 되도록 -1 로 둔다.
-    fun takeForSwipe(): LevelPlayNativeAd? {
+    fun takeForSwipe(): CardAd? {
         if (isHeld || swipes < SWIPE_INTERVAL.dec()) return null
 
         return take()?.also { swipes = -1 }
     }
 
-    private fun take(): LevelPlayNativeAd? {
-        val nativeAd = ready ?: return null
+    // 받아 둔 네이티브가 있으면 그것을, 없으면 MREC 를 준다(MREC 단위 ID 가 비었으면 없음).
+    private fun take(): CardAd? {
+        if (isInitialized.not()) return null
 
-        ready = null
+        ready?.let {
+            ready = null
+            load()
+
+            return CardAd.Native(it)
+        }
+
         load()
 
-        return nativeAd
+        return if (LevelPlayKeys.MREC_AD_UNIT_ID.isBlank()) null else CardAd.Mrec
     }
 
     // 카드에 자리가 없어 못 붙였다. 차례를 되돌려 다음 열기(또는 다음 카드)에 다시 쓴다.
-    fun putBackForOpen(nativeAd: LevelPlayNativeAd) {
+    fun putBackForOpen(cardAd: CardAd) {
         opens = OPEN_INTERVAL
-        giveBack(nativeAd)
+        if (cardAd is CardAd.Native) giveBack(cardAd.nativeAd)
     }
 
-    fun putBackForSwipe(nativeAd: LevelPlayNativeAd) {
+    fun putBackForSwipe(cardAd: CardAd) {
         swipes = SWIPE_INTERVAL.dec()
-        giveBack(nativeAd)
+        if (cardAd is CardAd.Native) giveBack(cardAd.nativeAd)
     }
 
     // 카드가 사라질 때 돌려받는다. 보인 광고는 버리고, 못 보인 광고는 다음 차례에 다시 쓴다.
@@ -196,4 +210,7 @@ object LevelPlayKeys {
 
     // 네이티브 광고 단위. SDK 9.7 네이티브 API 는 단위 ID 를 받지 않아(앱 키로 대시보드 단위가 잡힌다) 받아만 둔다.
     const val NATIVE_AD_UNIT_ID = "phckhlax6jdk9td4"
+
+    // 네이티브를 못 받았을 때 구절 카드에 대신 붙이는 MREC(300x250) 배너 단위. 비어 있으면 대신하지 않는다.
+    const val MREC_AD_UNIT_ID = ""
 }

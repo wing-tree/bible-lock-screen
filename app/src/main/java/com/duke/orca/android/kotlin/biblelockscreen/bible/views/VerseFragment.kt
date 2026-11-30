@@ -12,6 +12,8 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import com.duke.orca.android.kotlin.biblelockscreen.R
+import com.duke.orca.android.kotlin.biblelockscreen.ad.BannerAds
+import com.duke.orca.android.kotlin.biblelockscreen.ad.CardAd
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.Application
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.BLANK
@@ -32,6 +34,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.VerseViewMo
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentVerseBinding
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.NativeAdVerseBinding
 import com.ironsource.mediationsdk.ads.nativead.LevelPlayNativeAd
+import com.unity3d.mediation.banner.LevelPlayBannerAdView
 import com.like.LikeButton
 import com.like.OnLikeListener
 import dagger.hilt.android.AndroidEntryPoint
@@ -46,6 +49,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
     private var currentFont: Font? = null
     private var nativeAd: LevelPlayNativeAd? = null
+    private var mrecAdView: LevelPlayBannerAdView? = null
 
     override fun inflate(
         inflater: LayoutInflater,
@@ -189,14 +193,46 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
     // 구절이 보이고 자리를 잡아, 광고를 붙일지 잴 수 있는지.
     val isReadyForAd: Boolean
-        get() = view != null && nativeAd == null && viewBinding.nestedScrollView.isVisible && viewBinding.nestedScrollView.height > 0
+        get() = view != null && hasAd.not() && viewBinding.nestedScrollView.isVisible && viewBinding.nestedScrollView.height > 0
+
+    private val hasAd: Boolean
+        get() = nativeAd != null || mrecAdView != null
 
     // 구절 아래 빈자리에 광고가 들어갈 때만 붙인다. 구절이 길어 자리가 없으면 false 를 돌려 다음 카드로 미룬다.
-    fun showAd(nativeAd: LevelPlayNativeAd): Boolean {
+    fun showAd(cardAd: CardAd): Boolean {
+        if (hasAd || viewBinding.nestedScrollView.isNotVisible) return false
+
+        return when (cardAd) {
+            is CardAd.Native -> showNativeAd(cardAd.nativeAd)
+            CardAd.Mrec -> showMrecAd()
+        }
+    }
+
+    // 구절 아래 남은 높이에 height 만큼 들어가는지.
+    private fun hasRoomFor(height: Int): Boolean {
         val binding = viewBinding
+        val content = binding.nestedScrollView.getChildAt(0) as ViewGroup
+        val contentHeight = content.children
+            .filter { it.isVisible }
+            .maxOfOrNull { it.bottom + (it.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin } ?: 0
 
-        if (this.nativeAd != null || binding.nestedScrollView.isNotVisible) return false
+        return contentHeight + height <= binding.nestedScrollView.height
+    }
 
+    // MREC 는 크기가 정해져 있어 받기 전에 자리를 재고, 받은 뒤에야 자리를 보인다(BannerAds).
+    private fun showMrecAd(): Boolean {
+        val topMargin = resources.getDimensionPixelSize(R.dimen.margin_16dp)
+        val height = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, MREC_HEIGHT_DP, resources.displayMetrics).toInt()
+
+        if (hasRoomFor(topMargin + height).not()) return false
+
+        mrecAdView = BannerAds.attachMrec(viewBinding.frameLayoutAd, topMargin) ?: return false
+
+        return true
+    }
+
+    private fun showNativeAd(nativeAd: LevelPlayNativeAd): Boolean {
+        val binding = viewBinding
         val adBinding = NativeAdVerseBinding.inflate(layoutInflater, binding.frameLayoutAd, false)
 
         adBinding.textViewAdTitle.text = nativeAd.title ?: nativeAd.advertiser
@@ -211,14 +247,10 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
         adBinding.root.measure(widthSpec, heightSpec)
 
-        val content = binding.nestedScrollView.getChildAt(0) as ViewGroup
-        val contentHeight = content.children
-            .filter { it.isVisible }
-            .maxOfOrNull { it.bottom + (it.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin } ?: 0
         val adHeight = adBinding.root.measuredHeight +
                 (adBinding.root.layoutParams as ViewGroup.MarginLayoutParams).topMargin
 
-        if (contentHeight + adHeight > binding.nestedScrollView.height) return false
+        if (hasRoomFor(adHeight).not()) return false
 
         with(adBinding.root) {
             setTitleView(adBinding.textViewAdTitle)
@@ -238,6 +270,8 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
     override fun onDestroyView() {
         nativeAd?.let { NativeAds.giveBack(it) }
         nativeAd = null
+        mrecAdView?.destroy()
+        mrecAdView = null
         super.onDestroyView()
     }
 
@@ -272,6 +306,8 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
     companion object {
         private const val PACKAGE_NAME = "${Application.PACKAGE_NAME}.bible.views"
+
+        private const val MREC_HEIGHT_DP = 250.0f
 
         private object Key {
             const val ID = "$PACKAGE_NAME.ID"
