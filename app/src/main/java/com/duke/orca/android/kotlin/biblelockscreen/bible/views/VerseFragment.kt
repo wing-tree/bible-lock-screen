@@ -3,6 +3,7 @@ package com.duke.orca.android.kotlin.biblelockscreen.bible.views
 import android.graphics.Typeface
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,7 +13,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import com.duke.orca.android.kotlin.biblelockscreen.R
-import com.duke.orca.android.kotlin.biblelockscreen.ad.BannerAds
 import com.duke.orca.android.kotlin.biblelockscreen.ad.CardAd
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.Application
@@ -48,8 +48,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
     private val onResumed = AtomicBoolean(false)
 
     private var currentFont: Font? = null
-    private var nativeAd: LevelPlayNativeAd? = null
-    private var mrecAdView: LevelPlayBannerAdView? = null
+    private var ad: CardAd? = null
 
     override fun inflate(
         inflater: LayoutInflater,
@@ -193,42 +192,33 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
     // 구절이 보이고 자리를 잡아, 광고를 붙일지 잴 수 있는지.
     val isReadyForAd: Boolean
-        get() = view != null && hasAd.not() && viewBinding.nestedScrollView.isVisible && viewBinding.nestedScrollView.height > 0
-
-    private val hasAd: Boolean
-        get() = nativeAd != null || mrecAdView != null
+        get() = view != null && ad == null && viewBinding.nestedScrollView.isVisible && viewBinding.nestedScrollView.height > 0
 
     // 구절 아래 빈자리에 광고가 들어갈 때만 붙인다. 구절이 길어 자리가 없으면 false 를 돌려 다음 카드로 미룬다.
-    fun showAd(cardAd: CardAd): Boolean {
-        if (hasAd || viewBinding.nestedScrollView.isNotVisible) return false
+    fun showAd(ad: CardAd): Boolean {
+        if (this.ad != null || viewBinding.nestedScrollView.isNotVisible) return false
 
-        return when (cardAd) {
-            is CardAd.Native -> showNativeAd(cardAd.nativeAd)
-            CardAd.Mrec -> showMrecAd()
+        val shown = when (ad) {
+            is CardAd.Native -> showNativeAd(ad.nativeAd)
+            is CardAd.Banner -> showBanner(ad)
         }
+
+        if (shown) {
+            viewBinding.frameLayoutAd.show()
+            this.ad = ad
+        }
+
+        return shown
     }
 
-    // 구절 아래 남은 높이에 height 만큼 들어가는지.
-    private fun hasRoomFor(height: Int): Boolean {
-        val binding = viewBinding
-        val content = binding.nestedScrollView.getChildAt(0) as ViewGroup
+    // 구절 아래 빈 높이.
+    private fun freeHeight(): Int {
+        val content = viewBinding.nestedScrollView.getChildAt(0) as ViewGroup
         val contentHeight = content.children
             .filter { it.isVisible }
             .maxOfOrNull { it.bottom + (it.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin } ?: 0
 
-        return contentHeight + height <= binding.nestedScrollView.height
-    }
-
-    // MREC 는 크기가 정해져 있어 받기 전에 자리를 재고, 받은 뒤에야 자리를 보인다(BannerAds).
-    private fun showMrecAd(): Boolean {
-        val topMargin = resources.getDimensionPixelSize(R.dimen.margin_16dp)
-        val height = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, MREC_HEIGHT_DP, resources.displayMetrics).toInt()
-
-        if (hasRoomFor(topMargin + height).not()) return false
-
-        mrecAdView = BannerAds.attachMrec(viewBinding.frameLayoutAd, topMargin) ?: return false
-
-        return true
+        return viewBinding.nestedScrollView.height - contentHeight
     }
 
     private fun showNativeAd(nativeAd: LevelPlayNativeAd): Boolean {
@@ -244,34 +234,63 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
         val widthSpec = View.MeasureSpec.makeMeasureSpec(binding.root.width, View.MeasureSpec.EXACTLY)
         val heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val freeHeight = freeHeight()
 
-        adBinding.root.measure(widthSpec, heightSpec)
+        fun fits(): Boolean {
+            adBinding.root.measure(widthSpec, heightSpec)
 
-        val adHeight = adBinding.root.measuredHeight +
-                (adBinding.root.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+            val adHeight = adBinding.root.measuredHeight +
+                    (adBinding.root.layoutParams as ViewGroup.MarginLayoutParams).topMargin
 
-        if (hasRoomFor(adHeight).not()) return false
+            return adHeight <= freeHeight
+        }
+
+        // 미디어까지 들어가면 미디어를 붙이고, 모자라면 미디어 없이 한 줄로만 붙인다.
+        if (fits().not()) {
+            adBinding.mediaViewAd.isVisible = false
+
+            if (fits().not()) return false
+        }
 
         with(adBinding.root) {
             setTitleView(adBinding.textViewAdTitle)
             setBodyView(adBinding.textViewAdBody)
             setCallToActionView(adBinding.textViewAdCallToAction)
             setIconView(adBinding.imageViewAdIcon)
+            if (adBinding.mediaViewAd.isVisible) setMediaView(adBinding.mediaViewAd)
             registerNativeAdViews(nativeAd)
         }
 
         binding.frameLayoutAd.addView(adBinding.root)
-        binding.frameLayoutAd.show()
-        this.nativeAd = nativeAd
+
+        return true
+    }
+
+    // 빈자리에 들어가는 배너(320x90 또는 320x50)를 제 크기 그대로 가운데에 둔다.
+    private fun showBanner(ad: CardAd.Banner): Boolean {
+        val density = resources.displayMetrics.density
+        val margin = resources.getDimensionPixelSize(R.dimen.margin_16dp)
+        val view = ad.owner.take(((freeHeight() - margin) / density).toInt()) ?: return false
+        val size = view.adSize ?: return false.also { ad.owner.giveBack(view) }
+
+        (view.parent as? ViewGroup)?.removeView(view)
+        viewBinding.frameLayoutAd.addView(
+            view,
+            FrameLayout.LayoutParams(
+                (size.width * density).toInt(),
+                (size.height * density).toInt(),
+                Gravity.CENTER_HORIZONTAL
+            ).apply { topMargin = margin }
+        )
+        view.resumeAutoRefresh()
+        ad.view = view
 
         return true
     }
 
     override fun onDestroyView() {
-        nativeAd?.let { NativeAds.giveBack(it) }
-        nativeAd = null
-        mrecAdView?.destroy()
-        mrecAdView = null
+        ad?.let { NativeAds.giveBack(it) }
+        ad = null
         super.onDestroyView()
     }
 
@@ -306,8 +325,6 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
     companion object {
         private const val PACKAGE_NAME = "${Application.PACKAGE_NAME}.bible.views"
-
-        private const val MREC_HEIGHT_DP = 250.0f
 
         private object Key {
             const val ID = "$PACKAGE_NAME.ID"

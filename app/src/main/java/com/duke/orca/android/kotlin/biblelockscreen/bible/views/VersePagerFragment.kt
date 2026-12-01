@@ -16,6 +16,7 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
 import com.duke.orca.android.kotlin.biblelockscreen.R
+import com.duke.orca.android.kotlin.biblelockscreen.ad.CardBanners
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.*
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.*
@@ -83,6 +84,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
     private val limit = 2
 
     private var currentVerse: Verse? = null
+    private var cardBanners: CardBanners? = null
     private var currentPageMargin = 0.0f
 
     private val onPageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
@@ -103,6 +105,9 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
 
         lastPosition = position
 
+        // 화면이 뜰 때 LevelPlay 가 아직 안 켜졌거나 붙인 배너가 있으면 새로 받아 둔다(받는 중이거나 있으면 그냥 지나간다).
+        cardBanners?.load()
+
         if (previous == position) return
 
         if (previous < 0) {
@@ -118,10 +123,10 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         if (next !in 0 until versePagerAdapter.itemCount) return
 
         val fragment = verseFragmentAt(next) ?: return
-        val cardAd = NativeAds.takeForSwipe() ?: return
+        val ad = NativeAds.takeForSwipe(cardBanners) ?: return
 
-        if (fragment.showAd(cardAd).not()) {
-            NativeAds.putBackForSwipe(cardAd)
+        if (fragment.showAd(ad).not()) {
+            NativeAds.putBackForSwipe(ad)
         }
     }
 
@@ -139,10 +144,10 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
             return
         }
 
-        val cardAd = NativeAds.takeForOpen() ?: return
+        val ad = NativeAds.takeForOpen(cardBanners) ?: return
 
-        if (fragment.showAd(cardAd).not()) {
-            NativeAds.putBackForOpen(cardAd)
+        if (fragment.showAd(ad).not()) {
+            NativeAds.putBackForOpen(ad)
         }
     }
 
@@ -238,6 +243,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         super.onViewCreated(view, savedInstanceState)
         subscribe()
         bind()
+        cardBanners = CardBanners(requireActivity()).also { it.load() }
     }
 
     override fun onStop() {
@@ -257,6 +263,8 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         viewBinding.viewPreviousFake.viewTreeObserver.removeOnDrawListener(onDrawListener)
         viewBinding.viewPager2.unregisterOnPageChangeCallback(onPageChangeCallback)
         viewBinding.viewPager2.adapter = null
+        cardBanners?.destroy()
+        cardBanners = null
         super.onDestroyView()
     }
 

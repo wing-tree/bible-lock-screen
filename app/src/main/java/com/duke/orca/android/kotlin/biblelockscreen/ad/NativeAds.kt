@@ -3,6 +3,7 @@ package com.duke.orca.android.kotlin.biblelockscreen.ad
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.facebook.ads.AdSettings
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.BuildConfig
 import com.duke.orca.android.kotlin.biblelockscreen.store.Billing
@@ -10,6 +11,7 @@ import com.ironsource.mediationsdk.ads.nativead.LevelPlayNativeAd
 import com.ironsource.mediationsdk.ads.nativead.LevelPlayNativeAdListener
 import com.ironsource.mediationsdk.adunit.adapter.utility.AdInfo
 import com.ironsource.mediationsdk.logger.IronSourceError
+import com.unity3d.mediation.banner.LevelPlayBannerAdView
 import com.unity3d.mediation.LevelPlay
 import com.unity3d.mediation.LevelPlayConfiguration
 import com.unity3d.mediation.LevelPlayInitError
@@ -18,15 +20,9 @@ import com.unity3d.mediation.LevelPlayInitRequest
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
-// 구절 카드에 붙일 광고. 받아 둔 네이티브가 있으면 그것을, 없으면 그 자리에서 MREC 배너를 받아 붙인다.
-sealed interface CardAd {
-    class Native(val nativeAd: LevelPlayNativeAd) : CardAd
-    object Mrec : CardAd
-}
-
 // 잠금화면 구절 카드에 섞는 네이티브 광고. 하나를 받아 두고, 꺼내 가면 바로 다음 것을 받는다.
-// 네이티브는 채워지는 비율이 낮아, 차례가 왔는데 받아 둔 것이 없으면 MREC 로 대신한다(MREC 단위 ID 가 있을 때).
 // 잠금화면을 OPEN_INTERVAL 번 열 때마다 첫 카드에, 한 판 안에서는 연 횟수와 상관없이 SWIPE_INTERVAL 장마다 붙인다.
+// 차례인데 네이티브가 비었으면 배너(CardBanners)로 대신 채운다.
 // 새로 설치하고 GRACE_PERIOD 동안과 광고 제거를 산 뒤에는 네이티브·배너 모두 붙이지 않는다.
 object NativeAds {
     private const val OPEN_INTERVAL = 3
@@ -34,6 +30,7 @@ object NativeAds {
 
     private const val RETRY_DELAY = 60_000L
     private val GRACE_PERIOD = TimeUnit.DAYS.toMillis(3)
+    private const val META_TEST_DEVICE = "fdd50659-78a2-42d0-b343-027bcb9f5ae7"
 
     private val handler = Handler(Looper.getMainLooper())
     private val impressed = mutableSetOf<LevelPlayNativeAd>()
@@ -106,6 +103,8 @@ object NativeAds {
         if (BuildConfig.DEBUG) {
             LevelPlay.setAdaptersDebug(true)
             LevelPlay.setMetaData("is_test_suite", "enable")
+            // 테스트 에뮬레이터(BibleInYou_Test)가 Meta 테스트 광고를 받게 한다.
+            AdSettings.addTestDevice(META_TEST_DEVICE)
         }
 
         LevelPlay.init(
@@ -148,49 +147,50 @@ object NativeAds {
     }
 
     // 첫 카드에 붙일 차례면 꺼내 준다.
-    fun takeForOpen(): CardAd? {
+    fun takeForOpen(cardBanners: CardBanners?): CardAd? {
         if (isHeld || opens < OPEN_INTERVAL) return null
 
-        return take()?.also { opens = 0 }
+        return take(cardBanners)?.also { opens = 0 }
     }
 
     // 넘긴 방향의 다음 카드가 SWIPE_INTERVAL 장째면 꺼내 준다.
     // 다음에 넘기면 광고 카드에 닿아 0 이 되도록 -1 로 둔다.
-    fun takeForSwipe(): CardAd? {
+    fun takeForSwipe(cardBanners: CardBanners?): CardAd? {
         if (isHeld || swipes < SWIPE_INTERVAL.dec()) return null
 
-        return take()?.also { swipes = -1 }
+        return take(cardBanners)?.also { swipes = -1 }
     }
 
-    // 받아 둔 네이티브가 있으면 그것을, 없으면 MREC 를 준다(MREC 단위 ID 가 비었으면 없음).
-    private fun take(): CardAd? {
-        if (isInitialized.not()) return null
-
+    private fun take(cardBanners: CardBanners?): CardAd? {
         ready?.let {
             ready = null
             load()
-
             return CardAd.Native(it)
         }
 
-        load()
-
-        return if (LevelPlayKeys.MREC_AD_UNIT_ID.isBlank()) null else CardAd.Mrec
+        return cardBanners?.takeIf { it.hasReady }?.let { CardAd.Banner(it) }
     }
 
     // 카드에 자리가 없어 못 붙였다. 차례를 되돌려 다음 열기(또는 다음 카드)에 다시 쓴다.
-    fun putBackForOpen(cardAd: CardAd) {
+    fun putBackForOpen(ad: CardAd) {
         opens = OPEN_INTERVAL
-        if (cardAd is CardAd.Native) giveBack(cardAd.nativeAd)
+        giveBack(ad)
     }
 
-    fun putBackForSwipe(cardAd: CardAd) {
+    fun putBackForSwipe(ad: CardAd) {
         swipes = SWIPE_INTERVAL.dec()
-        if (cardAd is CardAd.Native) giveBack(cardAd.nativeAd)
+        giveBack(ad)
+    }
+
+    fun giveBack(ad: CardAd) {
+        when (ad) {
+            is CardAd.Native -> giveBack(ad.nativeAd)
+            is CardAd.Banner -> ad.view?.let { ad.owner.giveBack(it) }
+        }
     }
 
     // 카드가 사라질 때 돌려받는다. 보인 광고는 버리고, 못 보인 광고는 다음 차례에 다시 쓴다.
-    fun giveBack(nativeAd: LevelPlayNativeAd) {
+    private fun giveBack(nativeAd: LevelPlayNativeAd) {
         if (impressed.remove(nativeAd) || ready != null) {
             nativeAd.destroyAd()
         } else {
@@ -198,6 +198,15 @@ object NativeAds {
         }
 
         load()
+    }
+}
+
+// 구절 카드에 붙는 광고 하나. 네이티브거나, 네이티브가 비어 대신 붙이는 배너.
+// 배너는 카드가 빈자리를 잰 뒤 크기를 골라 꺼낸다(view).
+sealed interface CardAd {
+    class Native(val nativeAd: LevelPlayNativeAd) : CardAd
+    class Banner(val owner: CardBanners) : CardAd {
+        var view: LevelPlayBannerAdView? = null
     }
 }
 
@@ -210,7 +219,4 @@ object LevelPlayKeys {
 
     // 네이티브 광고 단위. SDK 9.7 네이티브 API 는 단위 ID 를 받지 않아(앱 키로 대시보드 단위가 잡힌다) 받아만 둔다.
     const val NATIVE_AD_UNIT_ID = "phckhlax6jdk9td4"
-
-    // 네이티브를 못 받았을 때 구절 카드에 대신 붙이는 MREC(300x250) 배너 단위. 비어 있으면 대신하지 않는다.
-    const val MREC_AD_UNIT_ID = ""
 }
