@@ -241,13 +241,13 @@ sealed interface CardAd {
 
 object MaxKeys {
     // 비어 있으면 광고가 나오지 않는다.
-    const val SDK_KEY = ""
+    const val SDK_KEY = "3XTFLQIzK5lbOcL7ywk2xy1CHr5OiRO122SgmOPLcWNSzWbvH20hSNTQusm2I90JUNtGgMDTl42ryZwldBf4Pn"
 
     // 잠금화면 구절 카드 네이티브(Manual). 비어 있으면 네이티브 없이 배너로만 채운다.
-    const val NATIVE_AD_UNIT_ID = ""
+    const val NATIVE_AD_UNIT_ID = "31fe96d348e65945"
 
     // 읽기 화면 아래 배너. 비어 있으면 배너를 붙이지 않는다.
-    const val BANNER_AD_UNIT_ID = ""
+    const val BANNER_AD_UNIT_ID = "73b0b2287d8e51f0"
 
     // 네이티브가 비었을 때 구절 카드에 대신 붙이는 배너. 따로 없으면 읽기 화면 배너 단위를 같이 쓴다.
     const val CARD_BANNER_AD_UNIT_ID = BANNER_AD_UNIT_ID
