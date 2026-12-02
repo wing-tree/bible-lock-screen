@@ -12,6 +12,9 @@ androidx-navigation = "2.10.2"
 androidx-room = "2.8.5"
 androidx-test-espresso = "3.7.0"
 androidx-test-ext-junit = "1.3.0"
+applovin-mediation-facebook-adapter = "6.22.1.0"
+applovin-mediation-unityads-adapter = "4.22.0.0"
+applovin-sdk = "13.7.1"
 github-jd-alexander-likebutton = "0.2.3"
 github-wing-tree-rolling-text-view = "1.0.2"
 google-android-material = "1.14.0"
@@ -29,11 +32,6 @@ jetbrains-kotlin = "2.4.21"
 junit = "4.13.2"
 reactivex-rxjava3-rxandroid = "3.0.2"
 reactivex-rxjava3-rxjava = "3.1.12"
-unity3d-ads-mediation-applovin-adapter = "5.10.0"
-unity3d-ads-mediation-facebook-adapter = "5.6.0"
-unity3d-ads-mediation-sdk = "9.7.0"
-unity3d-ads-mediation-unityads-adapter = "5.15.0"
-unity3d-ads-unity-ads = "4.21.0"
 
 [libraries]
 android-billingclient-billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "android-billingclient-billing-ktx" }
@@ -56,6 +54,9 @@ androidx-room-runtime = { group = "androidx.room", name = "room-runtime", versio
 androidx-room-rxjava3 = { group = "androidx.room", name = "room-rxjava3", version.ref = "androidx-room" }
 androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidx-test-espresso" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-test-ext-junit" }
+applovin-mediation-facebook-adapter = { group = "com.applovin.mediation", name = "facebook-adapter", version.ref = "applovin-mediation-facebook-adapter" }
+applovin-mediation-unityads-adapter = { group = "com.applovin.mediation", name = "unityads-adapter", version.ref = "applovin-mediation-unityads-adapter" }
+applovin-sdk = { group = "com.applovin", name = "applovin-sdk", version.ref = "applovin-sdk" }
 github-jd-alexander-likebutton = { group = "com.github.jd-alexander", name = "LikeButton", version.ref = "github-jd-alexander-likebutton" }
 github-wing-tree-rolling-text-view = { group = "com.github.wing-tree", name = "rolling-text-view", version.ref = "github-wing-tree-rolling-text-view" }
 google-android-material = { group = "com.google.android.material", name = "material", version.ref = "google-android-material" }
@@ -72,11 +73,6 @@ jakewharton-timber = { group = "com.jakewharton.timber", name = "timber", versio
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 reactivex-rxjava3-rxandroid = { group = "io.reactivex.rxjava3", name = "rxandroid", version.ref = "reactivex-rxjava3-rxandroid" }
 reactivex-rxjava3-rxjava = { group = "io.reactivex.rxjava3", name = "rxjava", version.ref = "reactivex-rxjava3-rxjava" }
-unity3d-ads-mediation-applovin-adapter = { group = "com.unity3d.ads-mediation", name = "applovin-adapter", version.ref = "unity3d-ads-mediation-applovin-adapter" }
-unity3d-ads-mediation-facebook-adapter = { group = "com.unity3d.ads-mediation", name = "facebook-adapter", version.ref = "unity3d-ads-mediation-facebook-adapter" }
-unity3d-ads-mediation-sdk = { group = "com.unity3d.ads-mediation", name = "mediation-sdk", version.ref = "unity3d-ads-mediation-sdk" }
-unity3d-ads-mediation-unityads-adapter = { group = "com.unity3d.ads-mediation", name = "unityads-adapter", version.ref = "unity3d-ads-mediation-unityads-adapter" }
-unity3d-ads-unity-ads = { group = "com.unity3d.ads", name = "unity-ads", version.ref = "unity3d-ads-unity-ads" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-application" }

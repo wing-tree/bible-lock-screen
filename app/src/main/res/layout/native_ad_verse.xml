@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 구절 카드 아래 빈자리에 들어가는 네이티브 광고. 카드 톤에 맞춰 작고 차분하게 둔다. -->
-<com.ironsource.mediationsdk.ads.nativead.NativeAdLayout
+<!-- 구절 카드 아래 빈자리에 들어가는 네이티브 광고(MAX 가 MaxNativeAdView 안에 펼친다). 카드 톤에 맞춰 작고 차분하게 둔다. -->
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -69,6 +69,12 @@
                         android:textSize="14sp"
                         android:textStyle="bold"
                         tools:text="Advertiser" />
+
+                    <!-- 광고 정보(AdChoices) 아이콘 -->
+                    <FrameLayout
+                        android:id="@+id/frame_layout_ad_options"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
                 </LinearLayout>
 
                 <TextView
@@ -84,10 +90,14 @@
                     tools:text="A short line about the ad." />
             </LinearLayout>
 
-            <TextView
+            <Button
                 android:id="@+id/text_view_ad_call_to_action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
                 android:background="@drawable/rounded_corners"
                 android:backgroundTint="#33FFFFFF"
                 android:maxLines="1"
@@ -101,12 +111,12 @@
                 tools:text="Install" />
         </LinearLayout>
 
-        <!-- 광고의 이미지·영상. Meta 네이티브는 여기에 미디어를 붙인다. 자리가 모자라면 숨긴다. -->
-        <com.ironsource.mediationsdk.ads.nativead.LevelPlayMediaView
+        <!-- 광고의 이미지·영상. 자리가 모자라면 숨긴다. -->
+        <FrameLayout
             android:id="@+id/media_view_ad"
             android:layout_width="match_parent"
             android:layout_height="@dimen/height_120dp"
             android:layout_marginTop="@dimen/margin_8dp" />
     </LinearLayout>
 
-</com.ironsource.mediationsdk.ads.nativead.NativeAdLayout>
+</FrameLayout>

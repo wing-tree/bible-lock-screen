@@ -29,7 +29,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.Database
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.SubDatabase
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsBottomSheetDialogFragment
-import com.unity3d.mediation.banner.LevelPlayBannerAdView
+import com.applovin.mediation.ads.MaxAdView
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.TranslationSelectionDialogFragment
 import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import dagger.hilt.android.AndroidEntryPoint
@@ -46,7 +46,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
 {
     override val toolbar: Toolbar by lazy { viewBinding.toolbar }
 
-    private var bannerAdView: LevelPlayBannerAdView? = null
+    private var bannerAdView: MaxAdView? = null
 
     private val activityViewModel by activityViewModels<FragmentContainerViewModel>()
     private val viewModel by viewModels<ChapterPagerViewModel>()

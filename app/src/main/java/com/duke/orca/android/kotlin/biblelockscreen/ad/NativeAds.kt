@@ -3,24 +3,24 @@ package com.duke.orca.android.kotlin.biblelockscreen.ad
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import com.facebook.ads.AdSettings
-import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
+import com.applovin.mediation.MaxAd
+import com.applovin.mediation.MaxError
+import com.applovin.mediation.nativeAds.MaxNativeAdListener
+import com.applovin.mediation.nativeAds.MaxNativeAdLoader
+import com.applovin.mediation.nativeAds.MaxNativeAdView
+import com.applovin.mediation.nativeAds.MaxNativeAdViewBinder
+import com.applovin.sdk.AppLovinMediationProvider
+import com.applovin.sdk.AppLovinSdk
+import com.applovin.sdk.AppLovinSdkInitializationConfiguration
 import com.duke.orca.android.kotlin.biblelockscreen.BuildConfig
+import com.duke.orca.android.kotlin.biblelockscreen.R
+import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.store.Billing
-import com.ironsource.mediationsdk.ads.nativead.LevelPlayNativeAd
-import com.ironsource.mediationsdk.ads.nativead.LevelPlayNativeAdListener
-import com.ironsource.mediationsdk.adunit.adapter.utility.AdInfo
-import com.ironsource.mediationsdk.logger.IronSourceError
-import com.unity3d.mediation.banner.LevelPlayBannerAdView
-import com.unity3d.mediation.LevelPlay
-import com.unity3d.mediation.LevelPlayConfiguration
-import com.unity3d.mediation.LevelPlayInitError
-import com.unity3d.mediation.LevelPlayInitListener
-import com.unity3d.mediation.LevelPlayInitRequest
+import com.facebook.ads.AdSettings
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
-// 잠금화면 구절 카드에 섞는 네이티브 광고. 하나를 받아 두고, 꺼내 가면 바로 다음 것을 받는다.
+// 잠금화면 구절 카드에 섞는 네이티브 광고(AppLovin MAX). 하나를 받아 두고, 꺼내 가면 바로 다음 것을 받는다.
 // 잠금화면을 OPEN_INTERVAL 번 열 때마다 첫 카드에, 한 판 안에서는 연 횟수와 상관없이 SWIPE_INTERVAL 장마다 붙인다.
 // 차례인데 네이티브가 비었으면 배너(CardBanners)로 대신 채운다.
 // 새로 설치하고 GRACE_PERIOD 동안과 광고 제거를 산 뒤에는 네이티브·배너 모두 붙이지 않는다.
@@ -30,12 +30,16 @@ object NativeAds {
 
     private const val RETRY_DELAY = 60_000L
     private val GRACE_PERIOD = TimeUnit.DAYS.toMillis(3)
+
+    // 테스트 에뮬레이터(BibleInYou_Test)의 광고 ID 와 Meta 해시. 디버그 빌드에서 테스트 광고만 받게 한다.
+    private const val TEST_DEVICE_GAID = "150e93cf-bdc0-4f9c-9b3e-40dc1483efde"
     private const val META_TEST_DEVICE = "fdd50659-78a2-42d0-b343-027bcb9f5ae7"
 
     private val handler = Handler(Looper.getMainLooper())
-    private val impressed = mutableSetOf<LevelPlayNativeAd>()
+    private val rendered = mutableSetOf<MaxAd>()
 
     private lateinit var context: Context
+    private var loader: MaxNativeAdLoader? = null
 
     var isInitialized = false
         private set
@@ -46,11 +50,11 @@ object NativeAds {
     val isHeld: Boolean
         get() = System.currentTimeMillis() - installedAt < GRACE_PERIOD || Billing.isAdFree.value
 
-    // 앱 키가 있어 광고를 쓰는지. SDK 초기화 전에도 연 횟수는 센다.
+    // SDK 키가 있어 광고를 쓰는지. SDK 초기화 전에도 연 횟수는 센다.
     private var enabled = false
 
     private var loading = false
-    private var ready: LevelPlayNativeAd? = null
+    private var ready: MaxAd? = null
 
     // 잠금화면을 연 횟수(앱이 다시 떠도 이어서 센다).
     private var opens = 0
@@ -62,31 +66,33 @@ object NativeAds {
     // 이번 판의 첫 카드(또는 마지막 광고 카드)에서 몇 장 넘어왔는지.
     private var swipes = 0
 
-    private val listener = object : LevelPlayNativeAdListener {
-        override fun onAdLoaded(nativeAd: LevelPlayNativeAd?, adInfo: AdInfo?) {
+    private val listener = object : MaxNativeAdListener() {
+        override fun onNativeAdLoaded(nativeAdView: MaxNativeAdView?, ad: MaxAd) {
             loading = false
 
             // 받는 사이에 못 보인 광고를 돌려받았으면 그걸 먼저 쓰고 새 것은 버린다.
-            if (ready == null) ready = nativeAd else nativeAd?.destroyAd()
+            if (ready == null) ready = ad else loader?.destroy(ad)
         }
 
-        override fun onAdLoadFailed(nativeAd: LevelPlayNativeAd?, error: IronSourceError?) {
-            Timber.w("native ad load failed: $error")
+        override fun onNativeAdLoadFailed(adUnitId: String, error: MaxError) {
+            Timber.w("native ad load failed: ${error.code} ${error.message}")
             loading = false
-            nativeAd?.destroyAd()
             handler.postDelayed(::load, RETRY_DELAY)
         }
 
-        override fun onAdImpression(nativeAd: LevelPlayNativeAd?, adInfo: AdInfo?) {
-            nativeAd?.let { impressed.add(it) }
+        // 오래 묵어 쓸 수 없게 된 광고는 버리고 새로 받는다.
+        override fun onNativeAdExpired(ad: MaxAd) {
+            if (ready === ad) {
+                ready = null
+                loader?.destroy(ad)
+                load()
+            }
         }
-
-        override fun onAdClicked(nativeAd: LevelPlayNativeAd?, adInfo: AdInfo?) = Unit
     }
 
     fun init(context: Context) {
-        // 앱 키가 없으면 광고를 아예 붙이지 않는다.
-        if (LevelPlayKeys.APP_KEY.isBlank()) return
+        // SDK 키가 없으면 광고를 아예 붙이지 않는다.
+        if (MaxKeys.SDK_KEY.isBlank()) return
 
         // 광고 제거를 샀으면 SDK 도 켜지 않는다.
         if (Billing.isAdFree.value) return
@@ -100,38 +106,61 @@ object NativeAds {
         }
         enabled = true
 
+        val sdk = AppLovinSdk.getInstance(context)
+        val config = AppLovinSdkInitializationConfiguration.builder(MaxKeys.SDK_KEY, context)
+            .setMediationProvider(AppLovinMediationProvider.MAX)
+
         if (BuildConfig.DEBUG) {
-            LevelPlay.setAdaptersDebug(true)
-            LevelPlay.setMetaData("is_test_suite", "enable")
-            // 테스트 에뮬레이터(BibleInYou_Test)가 Meta 테스트 광고를 받게 한다.
+            sdk.settings.setVerboseLogging(true)
+            config.setTestDeviceAdvertisingIds(listOf(TEST_DEVICE_GAID))
             AdSettings.addTestDevice(META_TEST_DEVICE)
         }
 
-        LevelPlay.init(
-            context,
-            LevelPlayInitRequest.Builder(LevelPlayKeys.APP_KEY).build(),
-            object : LevelPlayInitListener {
-                override fun onInitSuccess(configuration: LevelPlayConfiguration) {
-                    if (BuildConfig.DEBUG) LevelPlay.validateIntegration(context)
-                    isInitialized = true
-                    load()
-                }
+        sdk.initialize(config.build()) {
+            isInitialized = true
 
-                override fun onInitFailed(error: LevelPlayInitError) {
-                    Timber.w("LevelPlay init failed: $error")
+            if (MaxKeys.NATIVE_AD_UNIT_ID.isNotBlank()) {
+                loader = MaxNativeAdLoader(MaxKeys.NATIVE_AD_UNIT_ID, this.context).apply {
+                    setNativeAdListener(listener)
                 }
             }
-        )
+
+            load()
+        }
     }
 
     private fun load() {
+        val loader = loader ?: return
+
         if (isInitialized.not() || loading || ready != null) return
 
         loading = true
-        LevelPlayNativeAd.Builder()
-            .withListener(listener)
+        loader.loadAd()
+    }
+
+    // 카드 레이아웃(native_ad_verse)으로 광고 자리를 만든다. render 하기 전엔 광고가 아니라 빈 틀이다.
+    fun createAdView(context: Context): MaxNativeAdView {
+        val binder = MaxNativeAdViewBinder.Builder(R.layout.native_ad_verse)
+            .setTitleTextViewId(R.id.text_view_ad_title)
+            .setBodyTextViewId(R.id.text_view_ad_body)
+            .setCallToActionButtonId(R.id.text_view_ad_call_to_action)
+            .setIconImageViewId(R.id.image_view_ad_icon)
+            .setOptionsContentViewGroupId(R.id.frame_layout_ad_options)
+            .setMediaContentViewGroupId(R.id.media_view_ad)
             .build()
-            .loadAd()
+
+        return MaxNativeAdView(binder, context)
+    }
+
+    // 광고를 틀에 그린다. 그린 광고는 노출된 것으로 보고, 돌려받으면 버린다.
+    fun render(adView: MaxNativeAdView, ad: MaxAd): Boolean {
+        val loader = loader ?: return false
+
+        if (loader.render(adView, ad).not()) return false
+
+        rendered.add(ad)
+
+        return true
     }
 
     // 잠금화면이 새로 열렸다.
@@ -184,17 +213,17 @@ object NativeAds {
 
     fun giveBack(ad: CardAd) {
         when (ad) {
-            is CardAd.Native -> giveBack(ad.nativeAd)
+            is CardAd.Native -> giveBack(ad.ad)
             is CardAd.Banner -> ad.view?.let { ad.owner.giveBack(it) }
         }
     }
 
-    // 카드가 사라질 때 돌려받는다. 보인 광고는 버리고, 못 보인 광고는 다음 차례에 다시 쓴다.
-    private fun giveBack(nativeAd: LevelPlayNativeAd) {
-        if (impressed.remove(nativeAd) || ready != null) {
-            nativeAd.destroyAd()
+    // 카드가 사라질 때 돌려받는다. 그린 광고는 버리고, 못 그린 광고는 다음 차례에 다시 쓴다.
+    private fun giveBack(ad: MaxAd) {
+        if (rendered.remove(ad) || ready != null || ad.nativeAd?.isExpired == true) {
+            loader?.destroy(ad)
         } else {
-            ready = nativeAd
+            ready = ad
         }
 
         load()
@@ -202,21 +231,24 @@ object NativeAds {
 }
 
 // 구절 카드에 붙는 광고 하나. 네이티브거나, 네이티브가 비어 대신 붙이는 배너.
-// 배너는 카드가 빈자리를 잰 뒤 크기를 골라 꺼낸다(view).
+// 배너는 카드가 빈자리를 잰 뒤 꺼낸다(view).
 sealed interface CardAd {
-    class Native(val nativeAd: LevelPlayNativeAd) : CardAd
+    class Native(val ad: MaxAd) : CardAd
     class Banner(val owner: CardBanners) : CardAd {
-        var view: LevelPlayBannerAdView? = null
+        var view: com.applovin.mediation.ads.MaxAdView? = null
     }
 }
 
-object LevelPlayKeys {
+object MaxKeys {
     // 비어 있으면 광고가 나오지 않는다.
-    const val APP_KEY = "295fa9cad"
+    const val SDK_KEY = ""
 
-    // 읽기 화면 아래 배너 단위. 비어 있으면 배너를 붙이지 않는다.
-    const val BANNER_AD_UNIT_ID = "4utu7a1opm76mrkc"
+    // 잠금화면 구절 카드 네이티브(Manual). 비어 있으면 네이티브 없이 배너로만 채운다.
+    const val NATIVE_AD_UNIT_ID = ""
 
-    // 네이티브 광고 단위. SDK 9.7 네이티브 API 는 단위 ID 를 받지 않아(앱 키로 대시보드 단위가 잡힌다) 받아만 둔다.
-    const val NATIVE_AD_UNIT_ID = "phckhlax6jdk9td4"
+    // 읽기 화면 아래 배너. 비어 있으면 배너를 붙이지 않는다.
+    const val BANNER_AD_UNIT_ID = ""
+
+    // 네이티브가 비었을 때 구절 카드에 대신 붙이는 배너. 따로 없으면 읽기 화면 배너 단위를 같이 쓴다.
+    const val CARD_BANNER_AD_UNIT_ID = BANNER_AD_UNIT_ID
 }

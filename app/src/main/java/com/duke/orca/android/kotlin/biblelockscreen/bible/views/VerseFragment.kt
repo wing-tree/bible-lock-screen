@@ -32,9 +32,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.share
 import com.duke.orca.android.kotlin.biblelockscreen.bible.shareAsImage
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.VerseViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentVerseBinding
-import com.duke.orca.android.kotlin.biblelockscreen.databinding.NativeAdVerseBinding
-import com.ironsource.mediationsdk.ads.nativead.LevelPlayNativeAd
-import com.unity3d.mediation.banner.LevelPlayBannerAdView
+import com.applovin.mediation.MaxAd
 import com.like.LikeButton
 import com.like.OnLikeListener
 import dagger.hilt.android.AndroidEntryPoint
@@ -199,7 +197,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
         if (this.ad != null || viewBinding.nestedScrollView.isNotVisible) return false
 
         val shown = when (ad) {
-            is CardAd.Native -> showNativeAd(ad.nativeAd)
+            is CardAd.Native -> showNativeAd(ad.ad)
             is CardAd.Banner -> showBanner(ad)
         }
 
@@ -221,68 +219,61 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
         return viewBinding.nestedScrollView.height - contentHeight
     }
 
-    private fun showNativeAd(nativeAd: LevelPlayNativeAd): Boolean {
-        val binding = viewBinding
-        val adBinding = NativeAdVerseBinding.inflate(layoutInflater, binding.frameLayoutAd, false)
+    private fun showNativeAd(ad: MaxAd): Boolean {
+        val nativeAd = ad.nativeAd ?: return false
+        val adView = NativeAds.createAdView(requireContext())
 
-        adBinding.textViewAdTitle.text = nativeAd.title ?: nativeAd.advertiser
-        adBinding.textViewAdBody.text = nativeAd.body
-        adBinding.textViewAdCallToAction.text = nativeAd.callToAction
-        adBinding.textViewAdCallToAction.isVisible = nativeAd.callToAction.isNullOrBlank().not()
-        adBinding.imageViewAdIcon.setImageDrawable(nativeAd.icon?.drawable)
-        adBinding.imageViewAdIcon.isVisible = nativeAd.icon?.drawable != null
+        // 자리를 재려고 글자를 먼저 채운다. 실제 그리기(render)는 들어갈 때만 한다(그리면 노출로 잡힌다).
+        adView.titleTextView?.text = nativeAd.title ?: nativeAd.advertiser
+        adView.bodyTextView?.text = nativeAd.body
+        adView.callToActionButton?.text = nativeAd.callToAction
+        adView.callToActionButton?.isVisible = nativeAd.callToAction.isNullOrBlank().not()
+        adView.iconImageView?.setImageDrawable(nativeAd.icon?.drawable)
 
-        val widthSpec = View.MeasureSpec.makeMeasureSpec(binding.root.width, View.MeasureSpec.EXACTLY)
+        val widthSpec = View.MeasureSpec.makeMeasureSpec(viewBinding.root.width, View.MeasureSpec.EXACTLY)
         val heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         val freeHeight = freeHeight()
 
         fun fits(): Boolean {
-            adBinding.root.measure(widthSpec, heightSpec)
+            adView.measure(widthSpec, heightSpec)
 
-            val adHeight = adBinding.root.measuredHeight +
-                    (adBinding.root.layoutParams as ViewGroup.MarginLayoutParams).topMargin
-
-            return adHeight <= freeHeight
+            return adView.measuredHeight <= freeHeight
         }
 
         // 미디어까지 들어가면 미디어를 붙이고, 모자라면 미디어 없이 한 줄로만 붙인다.
         if (fits().not()) {
-            adBinding.mediaViewAd.isVisible = false
+            adView.mediaContentViewGroup?.isVisible = false
 
             if (fits().not()) return false
         }
 
-        with(adBinding.root) {
-            setTitleView(adBinding.textViewAdTitle)
-            setBodyView(adBinding.textViewAdBody)
-            setCallToActionView(adBinding.textViewAdCallToAction)
-            setIconView(adBinding.imageViewAdIcon)
-            if (adBinding.mediaViewAd.isVisible) setMediaView(adBinding.mediaViewAd)
-            registerNativeAdViews(nativeAd)
-        }
+        if (NativeAds.render(adView, ad).not()) return false
 
-        binding.frameLayoutAd.addView(adBinding.root)
+        viewBinding.frameLayoutAd.addView(adView)
 
         return true
     }
 
-    // 빈자리에 들어가는 배너(320x90 또는 320x50)를 제 크기 그대로 가운데에 둔다.
+    // 빈자리에 들어가면 배너(320x50)를 제 크기 그대로 가운데에 둔다.
     private fun showBanner(ad: CardAd.Banner): Boolean {
         val density = resources.displayMetrics.density
         val margin = resources.getDimensionPixelSize(R.dimen.margin_16dp)
-        val view = ad.owner.take(((freeHeight() - margin) / density).toInt()) ?: return false
-        val size = view.adSize ?: return false.also { ad.owner.giveBack(view) }
+        val height = (ad.owner.heightDp * density).toInt()
+
+        if (height + margin > freeHeight()) return false
+
+        val view = ad.owner.take() ?: return false
 
         (view.parent as? ViewGroup)?.removeView(view)
         viewBinding.frameLayoutAd.addView(
             view,
             FrameLayout.LayoutParams(
-                (size.width * density).toInt(),
-                (size.height * density).toInt(),
+                (ad.owner.widthDp * density).toInt(),
+                height,
                 Gravity.CENTER_HORIZONTAL
             ).apply { topMargin = margin }
         )
-        view.resumeAutoRefresh()
+        view.startAutoRefresh()
         ad.view = view
 
         return true

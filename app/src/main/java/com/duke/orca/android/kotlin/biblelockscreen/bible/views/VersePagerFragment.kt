@@ -105,7 +105,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
 
         lastPosition = position
 
-        // 화면이 뜰 때 LevelPlay 가 아직 안 켜졌거나 붙인 배너가 있으면 새로 받아 둔다(받는 중이거나 있으면 그냥 지나간다).
+        // 화면이 뜰 때 광고 SDK 가 아직 안 켜졌거나 붙인 배너가 있으면 새로 받아 둔다(받는 중이거나 있으면 그냥 지나간다).
         cardBanners?.load()
 
         if (previous == position) return
