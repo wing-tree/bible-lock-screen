@@ -26,6 +26,10 @@ object ListenQuota {
 
     fun hasTime(context: Context) = remainingMs(context) > 0L
 
+    // 화면에 보일 남은 시간(분, 올림).
+    fun remainingMinutes(context: Context): Int =
+        ((remainingMs(context) + 59_999L) / 60_000L).toInt()
+
     // 읽은 시간을 깎는다. 오늘 무료 몫을 먼저 쓰고, 모자라면 광고로 받은 시간을 쓴다.
     fun consume(context: Context, ms: Long) {
         if (isUnlimited) return

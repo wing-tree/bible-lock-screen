@@ -343,6 +343,15 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         val isShown = RewardedAds.show(requireActivity()) { isRewarded ->
             if (isRewarded) {
                 ListenQuota.reward(context)
+                Toast.makeText(
+                    context,
+                    context.getString(
+                        R.string.listen_rewarded,
+                        (ListenQuota.REWARD_MS / 60_000L).toInt(),
+                        ListenQuota.remainingMinutes(context)
+                    ),
+                    Toast.LENGTH_LONG
+                ).show()
                 BibleReader.start(context, reading.book, reading.chapter, reading.verse)
             }
         }

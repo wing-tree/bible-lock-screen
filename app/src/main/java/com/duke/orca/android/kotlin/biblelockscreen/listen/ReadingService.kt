@@ -379,6 +379,11 @@ class ReadingService : Service() {
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
 
+        // 듣기 시간 한도가 있으면 남은 시간을 함께 보인다.
+        if (ListenQuota.isUnlimited.not()) {
+            builder.setSubText(getString(R.string.listen_remaining, ListenQuota.remainingMinutes(this)))
+        }
+
         packageManager.getLaunchIntentForPackage(packageName)?.let {
             builder.setContentIntent(PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }

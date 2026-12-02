@@ -100,4 +100,6 @@
     <string name="listen_limit_notice">앱을 열고 광고를 보면 30분 더 들을 수 있습니다.</string>
     <string name="listen_watch_ad">광고 보고 듣기</string>
     <string name="listen_ad_unavailable">지금은 광고를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</string>
+    <string name="listen_rewarded">%1$d분이 추가됐습니다 (남은 시간 %2$d분)</string>
+    <string name="listen_remaining">남은 시간 %d분</string>
 </resources>

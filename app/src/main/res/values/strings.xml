@@ -105,4 +105,6 @@
     <string name="listen_limit_notice">Open the app and watch an ad to listen for 30 more minutes.</string>
     <string name="listen_watch_ad">Watch ad</string>
     <string name="listen_ad_unavailable">No ad is available right now. Please try again later.</string>
+    <string name="listen_rewarded">%1$d minutes added (%2$d min left)</string>
+    <string name="listen_remaining">%d min left</string>
 </resources>
