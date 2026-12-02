@@ -217,6 +217,20 @@
                     app:tint="@color/icon"
                     tools:ignore="ContentDescription"/>
 
+                <!-- 성경 듣기. 듣는 동안엔 정지 버튼이 된다(listen/BibleReader). -->
+                <ImageView
+                    android:id="@+id/image_view_listen"
+                    android:layout_width="@dimen/width_40dp"
+                    android:layout_height="@dimen/height_40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/listen"
+                    android:padding="@dimen/padding_8dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/image_view_favorites"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:srcCompat="@drawable/ic_round_headphones_24"
+                    app:tint="@color/icon" />
+
                 <ImageView
                     android:id="@+id/image_view_font"
                     android:layout_width="@dimen/width_40dp"

@@ -6,7 +6,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.duke.orca.android.kotlin.biblelockscreen.R
@@ -24,6 +26,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.shareAsImage
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.ChapterViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentChapterBinding
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
+import com.duke.orca.android.kotlin.biblelockscreen.listen.BibleReader
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.launch
@@ -100,6 +103,38 @@ class ChapterFragment : ViewStubFragment(),
                 }
             }
         }
+
+        // 성경 듣기로 이 장을 읽고 있으면 읽는 구절을 표시하고 따라간다.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                BibleReader.state.collect { showReading(it) }
+            }
+        }
+    }
+
+    private fun showReading(reading: BibleReader.Reading?) {
+        val verse = if (reading != null && reading.book == book && reading.chapter == chapter) reading.verse else -1
+        val position = wordAdapter.setReadingVerse(verse)
+
+        if (position < 0) return
+
+        val recyclerView = _viewBinding?.recyclerViewChapter ?: return
+        val layoutManager = recyclerView.layoutManager as? LinearLayoutManager ?: return
+
+        // 다 보이지 않을 때만 위에서 1/4 쯤으로 옮긴다.
+        if (position < layoutManager.findFirstCompletelyVisibleItemPosition() ||
+            position > layoutManager.findLastCompletelyVisibleItemPosition()
+        ) {
+            layoutManager.scrollToPositionWithOffset(position, recyclerView.height / 4)
+        }
+    }
+
+    // 화면 맨 위에 보이는 구절 번호. 듣기를 여기서부터 시작한다.
+    fun firstVisibleVerse(): Int {
+        val layoutManager = _viewBinding?.recyclerViewChapter?.layoutManager as? LinearLayoutManager ?: return 1
+        val item = wordAdapter.currentList.getOrNull(layoutManager.findFirstVisibleItemPosition())
+
+        return (item as? WordAdapter.AdapterItem.Word)?.verse ?: 1
     }
 
     override fun onCreateView(
@@ -148,6 +183,7 @@ class ChapterFragment : ViewStubFragment(),
         viewModel.pair.observe(viewLifecycleOwner, { (adapterItems, font) ->
             wordAdapter.submitList(adapterItems) {
                 wordAdapter.setFont(font)
+                showReading(BibleReader.state.value)
             }
         })
     }

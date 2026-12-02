@@ -87,4 +87,12 @@
     <string name="purchases_restored">구매를 복원했습니다.</string>
     <string name="nothing_to_restore">복원할 구매가 없습니다.</string>
     <string name="store_unavailable">지금은 상점을 열 수 없습니다. 잠시 후 다시 시도해 주세요.</string>
+    <string name="listen">듣기</string>
+    <string name="listen_channel">성경 듣기</string>
+    <string name="listen_position">%1$s %2$d장 %3$d절</string>
+    <string name="listen_pause">일시정지</string>
+    <string name="listen_resume">이어 듣기</string>
+    <string name="listen_stop">정지</string>
+    <string name="listen_unavailable">이 기기에서는 음성 읽기를 쓸 수 없습니다.</string>
+    <string name="listen_install_voice">이 언어의 음성을 설치해 주세요.</string>
 </resources>

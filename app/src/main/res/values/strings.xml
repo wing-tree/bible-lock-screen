@@ -92,4 +92,12 @@
     <string name="purchases_restored">Your purchase has been restored.</string>
     <string name="nothing_to_restore">No purchases to restore.</string>
     <string name="store_unavailable">The store is not available right now. Please try again later.</string>
+    <string name="listen">Listen</string>
+    <string name="listen_channel">Listen to the Bible</string>
+    <string name="listen_position">%1$s %2$d:%3$d</string>
+    <string name="listen_pause">Pause</string>
+    <string name="listen_resume">Resume</string>
+    <string name="listen_stop">Stop</string>
+    <string name="listen_unavailable">Text-to-speech is not available on this device.</string>
+    <string name="listen_install_voice">Please install a voice for this language.</string>
 </resources>

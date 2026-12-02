@@ -32,7 +32,12 @@ import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsB
 import com.applovin.mediation.ads.MaxAdView
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.TranslationSelectionDialogFragment
 import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
+import com.duke.orca.android.kotlin.biblelockscreen.listen.BibleReader
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -270,6 +275,29 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
 
             currentChapter = chapter
         })
+
+        // 듣는 동안엔 정지 버튼으로 바꾸고, 읽는 장이 넘어가면 화면도 넘긴다(같은 책을 보고 있을 때만).
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var lastChapter = -1
+
+                BibleReader.state.collect { reading ->
+                    viewBinding.imageViewListen.setImageResource(
+                        if (reading == null) R.drawable.ic_round_headphones_24 else R.drawable.ic_round_stop_24
+                    )
+
+                    if (reading != null && reading.book == currentBook && reading.chapter != lastChapter) {
+                        if (lastChapter != -1 && reading.chapter != currentChapter) {
+                            viewBinding.viewPager2.setCurrentItem(reading.chapter.dec(), true)
+                        }
+
+                        lastChapter = reading.chapter
+                    }
+
+                    if (reading == null) lastChapter = -1
+                }
+            }
+        }
     }
 
     private fun bind() {
@@ -310,6 +338,20 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
 
             imageViewFavorites.setOnClickListener {
                 addFragment(FavoritesFragment.newInstance(true))
+            }
+
+            // 듣는 중이면 멈추고, 아니면 지금 화면 맨 위 구절부터 메인 성경을 읽는다.
+            imageViewListen.setOnClickListener {
+                if (BibleReader.state.value != null) {
+                    BibleReader.stop(requireContext())
+                } else {
+                    val position = viewPager2.currentItem
+                    val chapter = position.inc()
+                    val chapterFragment = childFragmentManager.findFragmentByTag("f$position") as? ChapterFragment
+                    val verse = chapterFragment?.firstVisibleVerse() ?: 1
+
+                    BibleReader.start(requireContext(), currentBook, chapter, verse)
+                }
             }
 
             imageViewFont.setOnClickListener {

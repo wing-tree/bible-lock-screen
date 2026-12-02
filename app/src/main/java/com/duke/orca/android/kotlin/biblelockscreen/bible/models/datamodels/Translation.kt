@@ -144,7 +144,7 @@ object Translation {
         }
     }
 
-    private fun getLanguage(fileName: String): String {
+    fun getLanguage(fileName: String): String {
         return when (fileName) {
             FileName.AMERICAN_KING_JAMES_VERSION -> Language.ENGLISH
             FileName.AMERICAN_STANDARD_VERSION -> Language.ENGLISH

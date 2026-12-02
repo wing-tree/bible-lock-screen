@@ -36,6 +36,9 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
     private val highlightColors = context.resources.getIntArray(R.array.highlight_colors)
 
     private var currentFocus: Int = -1
+
+    // 성경 듣기로 지금 읽는 구절(번호). 없으면 -1.
+    private var readingVerse: Int = -1
     private var currentFont: Font? = null
     private var recyclerView: RecyclerView? = null
     private var onOptionsItemSelectedListener: OnOptionsItemSelectedListener? = null
@@ -88,6 +91,28 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
         notifyItemChanged(position)
     }
 
+    // 읽는 구절을 바꾸고, 그 구절의 위치를 돌려준다(없으면 -1).
+    fun setReadingVerse(verse: Int): Int {
+        if (readingVerse == verse) return positionOf(verse)
+
+        val old = positionOf(readingVerse)
+
+        readingVerse = verse
+
+        val new = positionOf(verse)
+
+        if (old >= 0) notifyItemChanged(old)
+        if (new >= 0) notifyItemChanged(new)
+
+        return new
+    }
+
+    private fun positionOf(verse: Int): Int {
+        if (verse < 0) return -1
+
+        return currentList.indexOfFirst { it is AdapterItem.Word && it.verse == verse }
+    }
+
     fun setFont(font: Font) {
         this.currentFont?.let {
             if(it.contentEquals(font).not()) {
@@ -126,6 +151,10 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
                         }
 
                         textViewVerse.text = verse
+
+                        constraintLayout.setBackgroundResource(
+                            if (item.verse == readingVerse) R.color.reading else R.color.background
+                        )
 
                         // 같은 구절의 색이 바뀐 것이면 바뀌기 전 색에서부터 페이드한다.
                         val from = if (item.id == boundId) boundColor else item.highlightColor

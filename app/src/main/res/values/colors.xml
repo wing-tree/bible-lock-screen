@@ -169,4 +169,6 @@
         <item>@color/orange_200</item>
         <item>@color/purple_200</item>
     </integer-array>
+    <!-- 성경 듣기에서 지금 읽는 구절의 바탕. -->
+    <color name="reading">#29808080</color>
 </resources>
