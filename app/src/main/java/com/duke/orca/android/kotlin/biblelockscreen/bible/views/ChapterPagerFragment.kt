@@ -33,6 +33,13 @@ import com.applovin.mediation.ads.MaxAdView
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.TranslationSelectionDialogFragment
 import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import com.duke.orca.android.kotlin.biblelockscreen.listen.BibleReader
+import com.duke.orca.android.kotlin.biblelockscreen.listen.ListenQuota
+import com.duke.orca.android.kotlin.biblelockscreen.listen.ReadingService
+import com.duke.orca.android.kotlin.biblelockscreen.ad.RewardedAds
+import android.app.NotificationManager
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -220,6 +227,8 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
     }
 
     override fun onDestroyView() {
+        limitDialog?.dismiss()
+        limitDialog = null
         bannerAdView?.destroy()
         bannerAdView = null
         super.onDestroyView()
@@ -297,6 +306,49 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
                     if (reading == null) lastChapter = -1
                 }
             }
+        }
+        // 듣기 시간을 다 썼으면 "광고 보고 더 듣기" 창을 띄운다.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                BibleReader.limit.collect { reading ->
+                    if (reading != null) showLimitDialog(reading)
+                }
+            }
+        }
+    }
+
+    private var limitDialog: AlertDialog? = null
+
+    private fun showLimitDialog(reading: BibleReader.Reading) {
+        if (limitDialog?.isShowing == true) return
+
+        requireContext().getSystemService(NotificationManager::class.java)
+            .cancel(ReadingService.LIMIT_NOTIFICATION_ID)
+
+        limitDialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.listen_limit_title)
+            .setMessage(R.string.listen_limit_message)
+            .setNegativeButton(R.string.cancel) { _, _ -> BibleReader.clearLimit() }
+            .setPositiveButton(R.string.listen_watch_ad) { _, _ -> watchAdToListen(reading) }
+            .setOnCancelListener { BibleReader.clearLimit() }
+            .show()
+    }
+
+    // 광고를 끝까지 보면 듣기 시간을 받고 멈춘 자리부터 이어 읽는다.
+    private fun watchAdToListen(reading: BibleReader.Reading) {
+        val context = requireContext().applicationContext
+
+        BibleReader.clearLimit()
+
+        val isShown = RewardedAds.show(requireActivity()) { isRewarded ->
+            if (isRewarded) {
+                ListenQuota.reward(context)
+                BibleReader.start(context, reading.book, reading.chapter, reading.verse)
+            }
+        }
+
+        if (isShown.not()) {
+            Toast.makeText(context, R.string.listen_ad_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 

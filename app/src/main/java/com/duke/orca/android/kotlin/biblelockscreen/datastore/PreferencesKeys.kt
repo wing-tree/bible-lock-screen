@@ -38,6 +38,13 @@ object PreferencesKeys {
         val nightMode = intPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.nightMode")
     }
 
+    object Listen {
+        private const val OBJECT_NAME = "Listen"
+        val day = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.day")
+        val usedMs = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.usedMs")
+        val bonusMs = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.bonusMs")
+    }
+
     object Ad {
         private const val OBJECT_NAME = "Ad"
         val opens = intPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.opens")

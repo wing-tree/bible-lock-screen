@@ -206,6 +206,17 @@ object DataStore {
         fun putAdFree(context: Context, value: Boolean) = putAsync(context, PreferencesKeys.Ad.isAdFree, value)
     }
 
+    object Listen {
+        // 무료 듣기 시간을 센 날(epoch day)과 그날 쓴 시간, 광고로 받아 남은 시간(ms).
+        fun getDay(context: Context) = get(context, PreferencesKeys.Listen.day, 0L)
+        fun getUsedMs(context: Context) = get(context, PreferencesKeys.Listen.usedMs, 0L)
+        fun getBonusMs(context: Context) = get(context, PreferencesKeys.Listen.bonusMs, 0L)
+
+        fun putDay(context: Context, value: Long) = putAsync(context, PreferencesKeys.Listen.day, value)
+        fun putUsedMs(context: Context, value: Long) = putAsync(context, PreferencesKeys.Listen.usedMs, value)
+        fun putBonusMs(context: Context, value: Long) = putAsync(context, PreferencesKeys.Listen.bonusMs, value)
+    }
+
     object Notice {
         const val DEFAULT_HOUR = 8
 

@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,6 +68,10 @@ class ReadingService : Service() {
     private var verses: List<Verse> = emptyList()
     private var index = 0
     private var isPaused = false
+
+    // 듣기 시간을 다 썼다. 읽던 구절을 마치면 멈춘다.
+    private var isLimitReached = false
+    private var tickJob: Job? = null
 
     private val audioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -122,6 +127,7 @@ class ReadingService : Service() {
     }
 
     override fun onDestroy() {
+        tickJob?.cancel()
         BibleReader.update(null)
         abandonFocus()
         tts?.stop()
@@ -133,6 +139,8 @@ class ReadingService : Service() {
 
     private fun start(book: Int, chapter: Int, verse: Int) {
         isPaused = false
+        isLimitReached = false
+        startTicking()
 
         if (tts == null) {
             tts = TextToSpeech(applicationContext) { status ->
@@ -229,9 +237,31 @@ class ReadingService : Service() {
         return "$book:$chapter:$verse"
     }
 
+    // 읽는 동안 TICK 마다 듣기 시간을 깎는다(일시정지·불러오는 중엔 세지 않는다).
+    private fun startTicking() {
+        if (tickJob != null) return
+
+        tickJob = scope.launch {
+            while (true) {
+                delay(TICK)
+
+                if (isPaused || isTtsReady.not() || verses.isEmpty() || isLimitReached) continue
+
+                ListenQuota.consume(this@ReadingService, TICK)
+
+                if (ListenQuota.hasTime(this@ReadingService).not()) isLimitReached = true
+            }
+        }
+    }
+
     // 다음 구절. 장이 끝나면 다음 장, 책이 끝나면 멈춘다.
     private fun next() {
         if (isPaused) return
+
+        if (isLimitReached) {
+            stopForLimit()
+            return
+        }
 
         if (index < verses.lastIndex) {
             index++
@@ -244,6 +274,39 @@ class ReadingService : Service() {
         } else {
             stopSelf()
         }
+    }
+
+    // 듣기 시간을 다 썼다. 다음에 읽을 자리를 남기고 멈춘다. 앱이 화면에 없을 수도 있으니 알림으로도 알린다.
+    private fun stopForLimit() {
+        val nextReading = when {
+            index < verses.lastIndex -> BibleReader.Reading(book, chapter, verses[index.inc()].verse)
+            chapter < BookToChapters.findChaptersByBookId(book).size -> BibleReader.Reading(book, chapter.inc(), 1)
+            else -> null
+        }
+
+        if (nextReading != null) {
+            // 알림을 먼저 올린다. 화면이 limit 을 받아 창을 띄우면서 이 알림을 지운다.
+            notifyLimit()
+            BibleReader.reachLimit(nextReading)
+        }
+
+        stopSelf()
+    }
+
+    private fun notifyLimit() {
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_holy_bible_100px)
+            .setColor(ContextCompat.getColor(this, R.color.notification))
+            .setContentTitle(getString(R.string.listen_limit_title))
+            .setContentText(getString(R.string.listen_limit_notice))
+            .setAutoCancel(true)
+            .setShowWhen(false)
+
+        packageManager.getLaunchIntentForPackage(packageName)?.let {
+            builder.setContentIntent(PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        }
+
+        getSystemService(NotificationManager::class.java).notify(LIMIT_NOTIFICATION_ID, builder.build())
     }
 
     private fun pause() {
@@ -342,6 +405,8 @@ class ReadingService : Service() {
 
     companion object {
         private const val NOTIFICATION_ID = 21522225
+        const val LIMIT_NOTIFICATION_ID = 21522226
+        private const val TICK = 5_000L
         private const val CHANNEL_ID = "${Application.PACKAGE_NAME}.listen.ReadingService.CHANNEL_ID"
     }
 }

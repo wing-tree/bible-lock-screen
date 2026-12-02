@@ -100,4 +100,9 @@
     <string name="listen_stop">Stop</string>
     <string name="listen_unavailable">Text-to-speech is not available on this device.</string>
     <string name="listen_install_voice">Please install a voice for this language.</string>
+    <string name="listen_limit_title">You\'ve used today\'s free listening</string>
+    <string name="listen_limit_message">Watch an ad to listen for 30 more minutes. Remove ads to listen without limits.</string>
+    <string name="listen_limit_notice">Open the app and watch an ad to listen for 30 more minutes.</string>
+    <string name="listen_watch_ad">Watch ad</string>
+    <string name="listen_ad_unavailable">No ad is available right now. Please try again later.</string>
 </resources>

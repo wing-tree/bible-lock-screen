@@ -126,6 +126,7 @@ object NativeAds {
             }
 
             load()
+            RewardedAds.load(this.context)
         }
     }
 
@@ -248,6 +249,9 @@ object MaxKeys {
 
     // 읽기 화면 아래 배너. 비어 있으면 배너를 붙이지 않는다.
     const val BANNER_AD_UNIT_ID = "73b0b2287d8e51f0"
+
+    // 성경 듣기 시간을 더 받는 리워드. 비어 있으면 광고로 시간을 더 받을 수 없다.
+    const val REWARDED_AD_UNIT_ID = ""
 
     // 네이티브가 비었을 때 구절 카드에 대신 붙이는 배너. 따로 없으면 읽기 화면 배너 단위를 같이 쓴다.
     const val CARD_BANNER_AD_UNIT_ID = BANNER_AD_UNIT_ID
