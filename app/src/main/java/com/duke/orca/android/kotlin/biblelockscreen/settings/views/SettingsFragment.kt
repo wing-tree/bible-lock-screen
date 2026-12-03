@@ -172,17 +172,7 @@ class SettingsFragment : PreferenceFragment(),
                     ,
                     body = getString(R.string.font)
                 ),
-                AdapterItem.Preference(
-                    drawable = ContextCompat.getDrawable(
-                        requireContext(),
-                        R.drawable.ic_round_headphones_24
-                    ),
-                    onClick = {
-                        addFragment(ListenSettingsFragment())
-                    },
-                    summary = "${getString(R.string.listen_voice)}, ${getString(R.string.listen_speed)}",
-                    body = getString(R.string.listen_settings)
-                ),
+                // 성경 듣기 설정(ListenSettingsFragment)은 목소리 품질 문제로 듣기 기능과 함께 잠시 숨겨 둔다.
                 AdapterItem.Space(),
                 AdapterItem.SwitchPreference(
                     drawable = ContextCompat.getDrawable(

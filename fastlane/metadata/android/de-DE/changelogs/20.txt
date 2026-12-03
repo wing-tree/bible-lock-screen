@@ -1,4 +1,2 @@
-- Bibel hören: Tippe im Lesebildschirm auf den Kopfhörer und lass dir die Bibel Vers für Vers vorlesen, auch bei ausgeschaltetem Bildschirm
-- Stimme und Geschwindigkeit wählen und verbleibende Zeit sehen unter Einstellungen > Bibel hören
-- Täglich 15 Minuten kostenlos, 30 Minuten mehr für jede kurze Werbung (unbegrenzt mit „Werbung entfernen“)
 - Die App ist jetzt auf Deutsch
+- Status- und Navigationsleiste passen im Dunkelmodus zusammen

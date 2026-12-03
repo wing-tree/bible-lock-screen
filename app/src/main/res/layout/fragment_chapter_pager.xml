@@ -218,9 +218,10 @@
                     app:tint="@color/icon"
                     tools:ignore="ContentDescription"/>
 
-                <!-- 성경 듣기. 듣는 동안엔 정지 버튼이 된다(listen/BibleReader). -->
+                <!-- 성경 듣기. 듣는 동안엔 정지 버튼이 된다(listen/BibleReader). 목소리 품질 문제로 잠시 숨겨 둔다. -->
                 <ImageView
                     android:id="@+id/image_view_listen"
+                    android:visibility="gone"
                     android:layout_width="@dimen/width_40dp"
                     android:layout_height="@dimen/height_40dp"
                     android:background="?attr/selectableItemBackgroundBorderless"

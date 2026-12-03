@@ -1,4 +1,2 @@
-- Listen to the Bible: tap the headphones on the reading screen to hear it read aloud verse by verse, even with the screen off
-- Pick a voice and speed and see your time left in Settings > Bible listening
-- 15 free minutes a day, 30 more minutes for each short ad (unlimited with Remove ads)
 - Status and navigation bars now match in dark mode
+- Less empty space at the bottom of the reading screen
