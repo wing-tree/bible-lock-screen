@@ -33,11 +33,13 @@ import com.applovin.mediation.ads.MaxAdView
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.TranslationSelectionDialogFragment
 import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import com.duke.orca.android.kotlin.biblelockscreen.listen.BibleReader
+import com.duke.orca.android.kotlin.biblelockscreen.base.views.BaseLockScreenActivity
 import com.duke.orca.android.kotlin.biblelockscreen.listen.ListenQuota
 import com.duke.orca.android.kotlin.biblelockscreen.listen.ReadingService
 import com.duke.orca.android.kotlin.biblelockscreen.ad.RewardedAds
 import android.app.NotificationManager
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.lifecycle.Lifecycle
@@ -108,6 +110,8 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // 내비게이션 바를 아래 막대와 같은 색으로 칠한다(다크 모드에서 두 색이 갈라져 보이지 않게).
+        (activity as? BaseLockScreenActivity)?.setNavigationBarColor(ContextCompat.getColor(requireContext(), R.color.toolbar))
         bind()
         observe()
 
@@ -227,6 +231,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
     }
 
     override fun onDestroyView() {
+        (activity as? BaseLockScreenActivity)?.setNavigationBarColor(null)
         limitDialog?.dismiss()
         limitDialog = null
         bannerAdView?.destroy()
@@ -412,6 +417,15 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
                     val verse = chapterFragment?.firstVisibleVerse() ?: 1
 
                     BibleReader.start(requireContext(), currentBook, chapter, verse)
+
+                    // 한도가 있으면 남은 시간을 잠깐 알려 준다(시간이 없으면 한도 창이 대신 뜬다).
+                    if (ListenQuota.isUnlimited.not() && ListenQuota.hasTime(requireContext())) {
+                        Toast.makeText(
+                            requireContext(),
+                            getString(R.string.listen_remaining, ListenQuota.remainingMinutes(requireContext())),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             }
 

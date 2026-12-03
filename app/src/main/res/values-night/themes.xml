@@ -51,7 +51,7 @@
         <item name="colorOnSecondary">@color/black</item>
         <!-- Status bar color. -->
         <item name="android:navigationBarColor">@color/system_ui</item>
-        <item name="android:statusBarColor" tools:targetApi="l">@color/system_ui</item>
+        <item name="android:statusBarColor" tools:targetApi="l">@color/toolbar</item>
 
         <item name="android:colorEdgeEffect">@color/white</item>
 

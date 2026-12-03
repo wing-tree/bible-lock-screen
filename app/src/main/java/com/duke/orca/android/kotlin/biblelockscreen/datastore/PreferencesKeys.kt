@@ -43,6 +43,10 @@ object PreferencesKeys {
         val day = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.day")
         val usedMs = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.usedMs")
         val bonusMs = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.bonusMs")
+        val speechRate = floatPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.speechRate")
+
+        // 언어마다 고른 목소리 이름. 비어 있으면 자동.
+        fun voice(language: String) = stringPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.voice.$language")
     }
 
     object Ad {

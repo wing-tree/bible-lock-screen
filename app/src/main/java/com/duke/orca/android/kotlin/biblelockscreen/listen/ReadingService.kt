@@ -142,6 +142,9 @@ class ReadingService : Service() {
         isLimitReached = false
         startTicking()
 
+        // 이미 켜져 있으면 그사이 바뀐 목소리·속도를 다시 건다.
+        tts?.takeIf { isTtsReady }?.let { Voices.apply(this, it, Voices.locale(this)) }
+
         if (tts == null) {
             tts = TextToSpeech(applicationContext) { status ->
                 scope.launch { onTtsInit(status) }
@@ -184,6 +187,9 @@ class ReadingService : Service() {
             stopSelf()
             return
         }
+
+        // 고른 목소리(없으면 깔린 것 중 가장 좋은 것)와 속도로 읽는다.
+        Voices.apply(this, tts, Locale.forLanguageTag(language))
 
         isTtsReady = true
         speak()

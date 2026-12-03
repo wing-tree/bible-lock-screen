@@ -48,6 +48,16 @@ open class BaseLockScreenActivity : AppCompatActivity() {
         }
     }
 
+    // 내비게이션 바 자리에 칠하는 색. 화면이 바꿀 수 있다(읽기 화면은 아래 막대와 같은 색). null 이면 테마 색.
+    private val navigationBarDrawable = ColorDrawable()
+    private var navigationBarColor: Int? = null
+    private var themeNavigationBarColor = 0
+
+    fun setNavigationBarColor(color: Int?) {
+        navigationBarColor = color
+        navigationBarDrawable.color = color ?: themeNavigationBarColor
+    }
+
     // API 35 부터는 엣지 투 엣지가 강제되므로 시스템 바만큼 화면 안쪽으로 밀고,
     // 비워진 자리에 테마의 상태 바·내비게이션 바 색을 칠한다.
     @CallSuper
@@ -64,6 +74,8 @@ open class BaseLockScreenActivity : AppCompatActivity() {
             }
         }
 
+        themeNavigationBarColor = barColors.second
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById<View>(android.R.id.content)) { view, windowInsets ->
             val insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -71,7 +83,7 @@ open class BaseLockScreenActivity : AppCompatActivity() {
 
             view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
             view.background = LayerDrawable(
-                arrayOf(ColorDrawable(barColors.first), ColorDrawable(barColors.second))
+                arrayOf(ColorDrawable(barColors.first), navigationBarDrawable.apply { color = navigationBarColor ?: barColors.second })
             ).apply {
                 setLayerGravity(0, Gravity.TOP or Gravity.FILL_HORIZONTAL)
                 setLayerHeight(0, insets.top)

@@ -98,4 +98,13 @@
     <string name="listen_ad_unavailable">Gerade ist keine Werbung verfügbar. Bitte versuche es später noch einmal.</string>
     <string name="listen_rewarded">%1$d Minuten hinzugefügt (noch %2$d Min.)</string>
     <string name="listen_remaining">Noch %d Min.</string>
+    <string name="listen_settings">Bibel hören</string>
+    <string name="listen_voice">Stimme</string>
+    <string name="listen_voice_auto">Automatisch (beste auf diesem Gerät)</string>
+    <string name="listen_voice_item">Stimme %d</string>
+    <string name="listen_voice_online">online</string>
+    <string name="listen_speed">Geschwindigkeit</string>
+    <string name="listen_time">Hörzeit</string>
+    <string name="listen_remaining_today">Noch %d Min.</string>
+    <string name="listen_unlimited">Unbegrenzt</string>
 </resources>

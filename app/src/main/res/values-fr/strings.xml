@@ -98,4 +98,13 @@
     <string name="listen_ad_unavailable">Aucune publicité disponible pour le moment. Réessayez plus tard.</string>
     <string name="listen_rewarded">%1$d minutes ajoutées (%2$d min restantes)</string>
     <string name="listen_remaining">%d min restantes</string>
+    <string name="listen_settings">Écouter la Bible</string>
+    <string name="listen_voice">Voix</string>
+    <string name="listen_voice_auto">Automatique (la meilleure de l\'appareil)</string>
+    <string name="listen_voice_item">Voix %d</string>
+    <string name="listen_voice_online">en ligne</string>
+    <string name="listen_speed">Vitesse</string>
+    <string name="listen_time">Temps d\'écoute</string>
+    <string name="listen_remaining_today">%d min restantes</string>
+    <string name="listen_unlimited">Illimité</string>
 </resources>

@@ -215,6 +215,12 @@ object DataStore {
         fun putDay(context: Context, value: Long) = putAsync(context, PreferencesKeys.Listen.day, value)
         fun putUsedMs(context: Context, value: Long) = putAsync(context, PreferencesKeys.Listen.usedMs, value)
         fun putBonusMs(context: Context, value: Long) = putAsync(context, PreferencesKeys.Listen.bonusMs, value)
+
+        // 읽는 속도(1 이 보통)와 언어마다 고른 목소리 이름(비어 있으면 자동).
+        fun getSpeechRate(context: Context) = getFloat(context, PreferencesKeys.Listen.speechRate, 1f)
+        fun putSpeechRate(context: Context, value: Float) = putAsync(context, PreferencesKeys.Listen.speechRate, value)
+        fun getVoice(context: Context, language: String) = getString(context, PreferencesKeys.Listen.voice(language), "")
+        fun putVoice(context: Context, language: String, value: String) = putAsync(context, PreferencesKeys.Listen.voice(language), value)
     }
 
     object Notice {

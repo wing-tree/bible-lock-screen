@@ -172,6 +172,17 @@ class SettingsFragment : PreferenceFragment(),
                     ,
                     body = getString(R.string.font)
                 ),
+                AdapterItem.Preference(
+                    drawable = ContextCompat.getDrawable(
+                        requireContext(),
+                        R.drawable.ic_round_headphones_24
+                    ),
+                    onClick = {
+                        addFragment(ListenSettingsFragment())
+                    },
+                    summary = "${getString(R.string.listen_voice)}, ${getString(R.string.listen_speed)}",
+                    body = getString(R.string.listen_settings)
+                ),
                 AdapterItem.Space(),
                 AdapterItem.SwitchPreference(
                     drawable = ContextCompat.getDrawable(
