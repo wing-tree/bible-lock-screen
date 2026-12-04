@@ -70,13 +70,16 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
         return viewBinding.root
     }
 
+    // 페이저는 지금 보이는 카드만 resume 한다. 카드에 붙은 배너는 그 카드가 보이는 동안만 새로고침한다.
     override fun onResume() {
         super.onResume()
         onResumed.set(true)
+        (ad as? CardAd.Banner)?.view?.startAutoRefresh()
     }
 
     override fun onPause() {
         onResumed.set(false)
+        (ad as? CardAd.Banner)?.view?.stopAutoRefresh()
         super.onPause()
     }
 
@@ -273,7 +276,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
                 Gravity.CENTER_HORIZONTAL
             ).apply { topMargin = margin }
         )
-        view.startAutoRefresh()
+        if (isResumed) view.startAutoRefresh()
         ad.view = view
 
         return true

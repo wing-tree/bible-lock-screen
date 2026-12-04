@@ -151,7 +151,14 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         }
     }
 
+    // 읽기 화면이 가려진 동안엔 아래 배너가 새로고침(새 요청)하지 않게 한다.
+    override fun onResume() {
+        super.onResume()
+        bannerAdView?.startAutoRefresh()
+    }
+
     override fun onPause() {
+        bannerAdView?.stopAutoRefresh()
         viewModel.updateRecentlyRead(currentBook, currentChapter)
         super.onPause()
     }
