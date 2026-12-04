@@ -33,6 +33,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.shareAsImage
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.VerseViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentVerseBinding
 import com.applovin.mediation.MaxAd
+import com.applovin.mediation.nativeAds.MaxNativeAdView
 import com.like.LikeButton
 import com.like.OnLikeListener
 import dagger.hilt.android.AndroidEntryPoint
@@ -47,6 +48,9 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
     private var currentFont: Font? = null
     private var ad: CardAd? = null
+
+    // 카드에 틀만 붙이고 아직 그리지 않은 네이티브. 그리면(render) MAX 가 노출로 세므로, 카드가 보일 때(onResume) 그린다.
+    private var unrendered: Pair<MaxNativeAdView, MaxAd>? = null
 
     override fun inflate(
         inflater: LayoutInflater,
@@ -70,10 +74,12 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
         return viewBinding.root
     }
 
-    // 페이저는 지금 보이는 카드만 resume 한다. 카드에 붙은 배너는 그 카드가 보이는 동안만 새로고침한다.
+    // 페이저는 넘기기가 멈춘 뒤 지금 보이는 카드만 resume 한다. 네이티브는 이때 그리고,
+    // 카드에 붙은 배너는 그 카드가 보이는 동안만 새로고침한다.
     override fun onResume() {
         super.onResume()
         onResumed.set(true)
+        renderNativeAd()
         (ad as? CardAd.Banner)?.view?.startAutoRefresh()
     }
 
@@ -250,11 +256,31 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
             if (fits().not()) return false
         }
 
-        if (NativeAds.render(adView, ad).not()) return false
+        // 보이는 카드(열 때의 첫 카드)면 바로 그리고, 넘긴 방향의 다음 카드면 글자만 채운 틀을 붙여 두고 보일 때 그린다.
+        // 사용자가 그 카드까지 넘기지 않으면 그리지 않은 채 돌려줘 다음 차례에 다시 쓴다.
+        if (isResumed) {
+            if (NativeAds.render(adView, ad).not()) return false
+        } else {
+            unrendered = adView to ad
+        }
 
         viewBinding.frameLayoutAd.addView(adView)
 
         return true
+    }
+
+    private fun renderNativeAd() {
+        val (adView, ad) = unrendered ?: return
+
+        unrendered = null
+
+        if (NativeAds.render(adView, ad)) return
+
+        // 그리지 못했다(광고가 만료됐다 등). 틀을 떼고 광고를 돌려준다.
+        viewBinding.frameLayoutAd.removeView(adView)
+        viewBinding.frameLayoutAd.hide()
+        this.ad?.let { NativeAds.giveBack(it) }
+        this.ad = null
     }
 
     // 빈자리에 들어가면 배너(320x50)를 제 크기 그대로 가운데에 둔다.
@@ -283,6 +309,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
     }
 
     override fun onDestroyView() {
+        unrendered = null
         ad?.let { NativeAds.giveBack(it) }
         ad = null
         super.onDestroyView()
