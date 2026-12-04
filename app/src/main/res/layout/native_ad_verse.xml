@@ -90,7 +90,8 @@
                     tools:text="A short line about the ad." />
             </LinearLayout>
 
-            <Button
+            <!-- Material 테마에선 <Button> 이 MaterialButton 으로 바뀌어 backgroundTint 가 먹지 않고 흰 바탕이 그대로 칠해진다(흰 글자가 안 보인다). -->
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/text_view_ad_call_to_action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
