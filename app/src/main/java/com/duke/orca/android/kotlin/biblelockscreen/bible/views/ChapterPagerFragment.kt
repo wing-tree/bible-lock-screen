@@ -13,6 +13,7 @@ import androidx.fragment.app.*
 import androidx.viewpager2.widget.ViewPager2
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.ad.BannerAds
+import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.*
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.*
 import com.duke.orca.android.kotlin.biblelockscreen.base.viewmodels.FragmentContainerViewModel
@@ -115,7 +116,21 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         bind()
         observe()
 
-        bannerAdView = BannerAds.attach(viewBinding.frameLayoutBanner)
+        // 광고를 보여 줄 수 있게 되면 바로 배너를 붙이고, 못 보여 주게 되면(광고 제거를 샀다) 뗀다.
+        viewLifecycleOwner.lifecycleScope.launch {
+            NativeAds.isAvailable.collect { isAvailable ->
+                if (isAvailable) {
+                    if (bannerAdView == null) bannerAdView = BannerAds.attach(viewBinding.frameLayoutBanner)
+                } else {
+                    bannerAdView?.let {
+                        viewBinding.frameLayoutBanner.removeView(it)
+                        it.destroy()
+                    }
+                    bannerAdView = null
+                    viewBinding.frameLayoutBanner.visibility = View.GONE
+                }
+            }
+        }
 
         setFragmentResultListener(RequestKey.HIGHLIGHTS_FRAGMENT) { _, bundle ->
             val verse = BundleCompat.getParcelable(bundle, Key.CONTENT, Content::class.java)

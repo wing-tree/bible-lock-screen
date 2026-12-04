@@ -243,7 +243,14 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         super.onViewCreated(view, savedInstanceState)
         subscribe()
         bind()
-        cardBanners = CardBanners(requireActivity()).also { it.load() }
+        cardBanners = CardBanners(requireActivity())
+
+        // 광고를 보여 줄 수 있게 되면 바로 카드 배너를 받아 둔다(처음 값도 여기로 온다).
+        viewLifecycleOwner.lifecycleScope.launch {
+            NativeAds.isAvailable.collect { isAvailable ->
+                if (isAvailable) cardBanners?.load()
+            }
+        }
     }
 
     override fun onStop() {
