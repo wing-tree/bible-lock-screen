@@ -34,11 +34,11 @@ import java.util.concurrent.TimeUnit
 // 받지 못하면 MIN_RETRY_DELAY 부터 두 배씩 늘려 MAX_RETRY_DELAY 까지 기다렸다가 다시 받고, 받으면 처음 간격으로 돌린다.
 object NativeAds {
     private const val OPEN_INTERVAL = 3
-    private const val SWIPE_INTERVAL = 7
+    private const val SWIPE_INTERVAL = 5
 
     private val MIN_RETRY_DELAY = TimeUnit.MINUTES.toMillis(1)
     private val MAX_RETRY_DELAY = TimeUnit.MINUTES.toMillis(30)
-    private val GRACE_PERIOD = TimeUnit.DAYS.toMillis(3)
+    private val GRACE_PERIOD = TimeUnit.DAYS.toMillis(1)
 
     // 테스트 에뮬레이터(BibleInYou_Test)의 광고 ID 와 Meta 해시. 디버그 빌드에서 테스트 광고만 받게 한다.
     private const val TEST_DEVICE_GAID = "150e93cf-bdc0-4f9c-9b3e-40dc1483efde"
@@ -58,7 +58,7 @@ object NativeAds {
     private var sdkStarted = false
     private var installedAt = 0L
 
-    // 광고를 쉬는지. 설치한 지 GRACE_PERIOD 가 안 지났거나(처음 며칠의 이탈을 줄이려고) 광고 제거를 샀다.
+    // 광고를 쉬는지. 설치한 지 GRACE_PERIOD 가 안 지났거나(첫날의 이탈을 줄이려고) 광고 제거를 샀다.
     val isHeld: Boolean
         get() = System.currentTimeMillis() - installedAt < GRACE_PERIOD || Billing.isAdFree.value
 
