@@ -75,6 +75,22 @@ class FragmentContainerActivity : BaseLockScreenActivity(),
         lockScreenPermissions.onResume()
     }
 
+    // 이 화면은 하나만 둔다(singleTask). 앱 아이콘으로 연 성경 화면이 떠 있는데 다른 곳(옛 Android 의 잠금화면 등)에서
+    // 다시 열면 새로 만들지 않고 여기로 오므로, 요청한 화면을 위에 띄운다. 뒤로 가면 보던 화면으로 돌아간다.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+
+        val simpleName = intent.getStringExtra(EXTRA_SIMPLE_NAME)?.takeIf { it.isNotBlank() } ?: return
+        val fragment = createFragment(simpleName, intent) ?: return
+
+        setIntent(intent)
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container_view, fragment, fragment.tag)
+            .addToBackStack(null)
+            .commit()
+    }
+
     override fun onPermissionAllowClick(permission: Permission) {
         lockScreenPermissions.onAllowClick()
     }
@@ -97,26 +113,28 @@ class FragmentContainerActivity : BaseLockScreenActivity(),
     }
 
     private fun replaceFragment(simpleName: String) {
-        val fragment = when (simpleName) {
-            SearchFragment::class.java.simpleName -> SearchFragment()
-            ChapterPagerFragment::class.java.simpleName -> intent?.let {
-                IntentCompat.getParcelableExtra(it, EXTRA_CONTENT, Content::class.java)
-            }?.let { ChapterPagerFragment.newInstance(it) } ?: ChapterPagerFragment()
-            FavoritesFragment::class.java.simpleName -> FavoritesFragment()
-            FontSettingsFragment::class.java.simpleName -> FontSettingsFragment()
-            HighlightsFragment::class.java.simpleName -> HighlightsFragment()
-            LockScreenSettingsFragment::class.java.simpleName -> LockScreenSettingsFragment()
-            SettingsFragment::class.java.simpleName -> SettingsFragment()
-            StoreFragment::class.java.simpleName -> StoreFragment()
-            else -> {
-                finish()
-                return
-            }
+        val fragment = createFragment(simpleName, intent) ?: run {
+            finish()
+            return
         }
 
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container_view, fragment, fragment.tag)
             .commit()
+    }
+
+    private fun createFragment(simpleName: String, intent: Intent?) = when (simpleName) {
+        SearchFragment::class.java.simpleName -> SearchFragment()
+        ChapterPagerFragment::class.java.simpleName -> intent?.let {
+            IntentCompat.getParcelableExtra(it, EXTRA_CONTENT, Content::class.java)
+        }?.let { ChapterPagerFragment.newInstance(it) } ?: ChapterPagerFragment()
+        FavoritesFragment::class.java.simpleName -> FavoritesFragment()
+        FontSettingsFragment::class.java.simpleName -> FontSettingsFragment()
+        HighlightsFragment::class.java.simpleName -> HighlightsFragment()
+        LockScreenSettingsFragment::class.java.simpleName -> LockScreenSettingsFragment()
+        SettingsFragment::class.java.simpleName -> SettingsFragment()
+        StoreFragment::class.java.simpleName -> StoreFragment()
+        else -> null
     }
 
     companion object {
