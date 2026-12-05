@@ -123,6 +123,9 @@ class ChapterFragment : ViewStubFragment(),
         // 광고를 받아 두었고 보여 줄 수 있으면, 이 장을 보는 동안 장 끝에 붙인다.
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                // 옆 장은 미리 그려 두므로(그땐 RESUMED 가 아니라 받지 않음), 스크롤이 없는 짧은 장은 이 장을 볼 때 한 번 더 본다.
+                _viewBinding?.recyclerViewChapter?.post { loadMrecNearEnd() }
+
                 try {
                     combine(ChapterMrec.isReady, NativeAds.isAvailable) { ready, available -> ready && available }
                         .collect { mrecAdapter.isShown = it }
