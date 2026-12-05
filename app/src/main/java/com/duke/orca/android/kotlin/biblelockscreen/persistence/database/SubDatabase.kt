@@ -15,7 +15,6 @@ import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.migrati
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.migration.MIGRATION_2_3
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.migration.MIGRATION_3_4
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.typeconverters.TypeConverters
-import kotlin.concurrent.thread
 
 @androidx.room.Database(
     entities = [Bible::class, Position::class, Verse::class],
@@ -37,51 +36,41 @@ abstract class SubDatabase: RoomDatabase() {
         @Volatile
         private var INSTANCE: SubDatabase? = null
 
+        // 한 번 연 대역 DB 는 닫지 않고 다시 쓴다(Database 와 같은 이유).
+        private val instances = HashMap<String, SubDatabase>()
+
         fun getInstance(context: Context): SubDatabase? {
             synchronized(this) {
-                return INSTANCE ?: let {
-                    getBuilder(context.applicationContext)?.build().also {
-                        INSTANCE = it
-                    }
+                return INSTANCE ?: open(context.applicationContext).also {
+                    INSTANCE = it
                 }
             }
         }
 
-        // 새 DB 로 먼저 갈아 끼우고, 옛 DB 는 백그라운드에서 닫는다(Database.refresh 와 같은 이유).
+        // 지금 고른 대역 DB 로 갈아 끼운다(대역을 끄면 null).
         fun refresh(context: Context) {
-            val old = synchronized(this) {
-                INSTANCE.also {
-                    INSTANCE = getBuilder(context)?.build()
-                }
-            }
-
-            close(old)
-        }
-
-        private fun close(database: SubDatabase?) {
-            database ?: return
-
-            thread(name = "SubDatabaseClose") {
-                if (database.isOpen) {
-                    database.close()
-                }
+            synchronized(this) {
+                INSTANCE = open(context.applicationContext)
             }
         }
 
-        private fun getBuilder(context: Context): Builder<SubDatabase>? {
+        private fun open(context: Context): SubDatabase? {
             val subFileName = DataStore.Translation.getSubFileName(context)
 
             if (subFileName.isBlank()) return null
 
-            return Room.databaseBuilder(
-                context.applicationContext,
-                SubDatabase::class.java,
-                "$NAME.$subFileName:$VERSION"
-            )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
-                .allowMainThreadQueries()
-                .createFromAsset("$subFileName.db")
-                .addCallback(BookNameFix(subFileName))
+            return instances.getOrPut(subFileName) {
+                Room.databaseBuilder(
+                    context.applicationContext,
+                    SubDatabase::class.java,
+                    "$NAME.$subFileName:$VERSION"
+                )
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .allowMainThreadQueries()
+                    .createFromAsset("$subFileName.db")
+                    .addCallback(BookNameFix(subFileName))
+                    .build()
+            }
         }
     }
 }

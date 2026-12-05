@@ -16,7 +16,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.migrati
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.migration.MIGRATION_2_3
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.migration.MIGRATION_3_4
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.typeconverters.TypeConverters
-import kotlin.concurrent.thread
+import timber.log.Timber
 
 @androidx.room.Database(
     entities = [Bible::class, Position::class, Verse::class],
@@ -38,49 +38,52 @@ abstract class Database: RoomDatabase() {
         @Volatile
         private var INSTANCE: Database? = null
 
+        // 한 번 연 번역본 DB. 닫지 않고 들고 있다가 그 번역본을 다시 고르면 그대로 쓴다.
+        // 바꾸기 전 DB 를 닫으면, 그 DB 로 돌던 조회가 닫힌 DB 를 다시 열려다 앱이 죽는다(번역본을 빠르게 바꿀 때).
+        // 번역본은 몇 개뿐이고 DB 하나는 읽은 만큼만 캐시하므로 메모리 부담은 작다.
+        private val instances = HashMap<String, Database>()
+
         fun getInstance(context: Context): Database {
             synchronized(this) {
-                return INSTANCE ?: let {
-                    getBuilder(context.applicationContext).build().also {
-                        INSTANCE = it
-                    }
+                return INSTANCE ?: open(context.applicationContext).also {
+                    INSTANCE = it
                 }
             }
         }
 
-        // 새 DB 로 먼저 갈아 끼우고, 옛 DB 는 백그라운드에서 닫는다.
-        // close() 는 돌고 있는 쿼리가 끝날 때까지 기다리므로 메인 스레드에서 부르면 ANR 이 난다.
+        // 지금 고른 번역본 DB 로 갈아 끼운다.
         fun refresh(context: Context) {
-            val old = synchronized(this) {
-                INSTANCE.also {
-                    INSTANCE = getBuilder(context).build()
-                }
-            }
-
-            close(old)
-        }
-
-        private fun close(database: Database?) {
-            database ?: return
-
-            thread(name = "DatabaseClose") {
-                if (database.isOpen) {
-                    database.close()
-                }
+            synchronized(this) {
+                INSTANCE = open(context.applicationContext)
             }
         }
 
-        private fun getBuilder(context: Context): Builder<Database> {
-            val fileName: String = DataStore.Translation.getFileName(context).run {
-                if (isBlank()) {
-                    return@run Translation.getFileNameInLanguage(context).also {
-                        DataStore.Translation.putFileName(context, it)
-                    }
+        private fun open(context: Context): Database {
+            val fileName = fileName(context)
+
+            instances[fileName]?.let {
+                // 다른 번역본을 보는 동안 바꾼 표시(즐겨찾기·형광펜)를 다시 칠한다.
+                try {
+                    MarkSync(context, fileName).paint(it.openHelper.writableDatabase)
+                } catch (e: Exception) {
+                    Timber.e(e)
                 }
 
-                return@run this
+                return it
             }
 
+            return getBuilder(context, fileName).build().also {
+                instances[fileName] = it
+            }
+        }
+
+        private fun fileName(context: Context): String = DataStore.Translation.getFileName(context).ifBlank {
+            Translation.getFileNameInLanguage(context).also {
+                DataStore.Translation.putFileName(context, it)
+            }
+        }
+
+        private fun getBuilder(context: Context, fileName: String): Builder<Database> {
             return Room.databaseBuilder(
                 context.applicationContext,
                 Database::class.java,
