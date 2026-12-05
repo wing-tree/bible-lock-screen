@@ -254,8 +254,8 @@ class ChapterFragment : ViewStubFragment(),
     companion object {
         private const val PACKAGE_NAME = "${Application.PACKAGE_NAME}.bible.views"
 
-        // 장 끝에서 이만큼 앞의 구절이 보이면 장 끝 광고를 받는다.
-        private const val MREC_LOAD_AHEAD = 4
+        // 장 끝에서 이만큼 앞의 구절이 보이면 장 끝 광고를 받는다(2: 마지막 바로 앞 구절). 받는 순간 노출로 세므로 끝까지 읽을 때만 받는다.
+        private const val MREC_LOAD_AHEAD = 2
 
         private object Key {
             private const val OBJECT_NAME = "Key"
