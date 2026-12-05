@@ -24,3 +24,14 @@ keystore.properties
 fastlane/play-service-account.json
 fastlane/report.xml
 fastlane/README.md
+
+# SQLite 가 성경 DB 를 열 때 만드는 임시 파일
+*.db-shm
+*.db-wal
+
+# Android Studio 가 새로 만드는 개인 설정
+/.idea/AndroidProjectSystem.xml
+/.idea/markdown.xml
+
+# TTS 목소리 비교용 샘플(로컬 전용)
+/tts-samples/
