@@ -323,6 +323,9 @@ object MaxKeys {
     // 읽기 화면 아래 배너. 비어 있으면 배너를 붙이지 않는다.
     const val BANNER_AD_UNIT_ID = "73b0b2287d8e51f0"
 
+    // 읽기 화면 장 끝 MREC(300x250). 비어 있으면 장 끝 광고를 붙이지 않는다.
+    const val MREC_AD_UNIT_ID = "0011a59e98609c8d"
+
     // 성경 듣기 시간을 더 받는 리워드. 비어 있으면 광고로 시간을 더 받을 수 없다.
     const val REWARDED_AD_UNIT_ID = "d5ac9bdc107fc167"
 

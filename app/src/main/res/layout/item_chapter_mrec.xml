@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 장 끝 광고(ad/ChapterMrec). 구절과 헷갈리지 않게 "광고" 표시를 두고 위아래를 넉넉히 띄운다. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="32dp"
+    android:paddingBottom="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:text="@string/ad"
+        android:textColor="@color/subtitle"
+        android:textSize="11sp" />
+
+    <FrameLayout
+        android:id="@+id/frame_layout_mrec"
+        android:layout_width="300dp"
+        android:layout_height="250dp" />
+
+</LinearLayout>

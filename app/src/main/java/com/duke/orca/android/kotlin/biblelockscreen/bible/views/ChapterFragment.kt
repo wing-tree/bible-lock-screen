@@ -9,7 +9,9 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.Application
@@ -18,6 +20,9 @@ import com.duke.orca.android.kotlin.biblelockscreen.application.fadeIn
 import com.duke.orca.android.kotlin.biblelockscreen.application.isNonZero
 import com.duke.orca.android.kotlin.biblelockscreen.base.LinearLayoutManagerWrapper
 import com.duke.orca.android.kotlin.biblelockscreen.base.views.ViewStubFragment
+import com.duke.orca.android.kotlin.biblelockscreen.ad.ChapterMrec
+import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
+import com.duke.orca.android.kotlin.biblelockscreen.bible.adapters.ChapterMrecAdapter
 import com.duke.orca.android.kotlin.biblelockscreen.bible.adapters.WordAdapter
 import com.duke.orca.android.kotlin.biblelockscreen.bible.copyToClipboard
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
@@ -29,6 +34,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.listen.BibleReader
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -65,6 +71,9 @@ class ChapterFragment : ViewStubFragment(),
         }
     }
 
+    // 장 끝 광고. 지금 보고 있는 장(RESUMED)에만 붙는다.
+    private val mrecAdapter = ChapterMrecAdapter()
+
     private val options by lazy { arrayOf(getString(R.string.copy), getString(R.string.share), getString(R.string.share_as_image)) }
 
     private var _viewBinding: FragmentChapterBinding? = null
@@ -87,7 +96,7 @@ class ChapterFragment : ViewStubFragment(),
             val position = viewModel.getPosition(book, chapter)
 
             recyclerViewChapter.apply {
-                adapter = wordAdapter
+                adapter = ConcatAdapter(wordAdapter, mrecAdapter)
                 layoutManager = LinearLayoutManagerWrapper(requireContext())
                 setHasFixedSize(true)
 
@@ -97,9 +106,28 @@ class ChapterFragment : ViewStubFragment(),
                     }
                 }
 
+                // 장 끝 몇 절 앞까지 오면 장 끝 광고를 받는다(받는 순간 노출로 세므로 미리 받지 않는다).
+                addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                    override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                        loadMrecNearEnd()
+                    }
+                })
+
                 delayOnLifecycle(Duration.Delay.SCROLL) {
                     scrollToPosition(position)
                     fadeIn(Duration.Animation.FADE_IN)
+                }
+            }
+        }
+
+        // 광고를 받아 두었고 보여 줄 수 있으면, 이 장을 보는 동안 장 끝에 붙인다.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                try {
+                    combine(ChapterMrec.isReady, NativeAds.isAvailable) { ready, available -> ready && available }
+                        .collect { mrecAdapter.isShown = it }
+                } finally {
+                    mrecAdapter.isShown = false
                 }
             }
         }
@@ -109,6 +137,17 @@ class ChapterFragment : ViewStubFragment(),
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 BibleReader.state.collect { showReading(it) }
             }
+        }
+    }
+
+    private fun loadMrecNearEnd() {
+        if (isResumed.not() || NativeAds.isAvailable.value.not()) return
+
+        val layoutManager = _viewBinding?.recyclerViewChapter?.layoutManager as? LinearLayoutManager ?: return
+        val count = wordAdapter.itemCount
+
+        if (count > 0 && layoutManager.findLastVisibleItemPosition() >= count - MREC_LOAD_AHEAD) {
+            ChapterMrec.load()
         }
     }
 
@@ -211,6 +250,9 @@ class ChapterFragment : ViewStubFragment(),
 
     companion object {
         private const val PACKAGE_NAME = "${Application.PACKAGE_NAME}.bible.views"
+
+        // 장 끝에서 이만큼 앞의 구절이 보이면 장 끝 광고를 받는다.
+        private const val MREC_LOAD_AHEAD = 4
 
         private object Key {
             private const val OBJECT_NAME = "Key"

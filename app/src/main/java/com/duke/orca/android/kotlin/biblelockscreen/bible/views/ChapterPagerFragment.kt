@@ -13,6 +13,7 @@ import androidx.fragment.app.*
 import androidx.viewpager2.widget.ViewPager2
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.ad.BannerAds
+import com.duke.orca.android.kotlin.biblelockscreen.ad.ChapterMrec
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.*
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.*
@@ -122,6 +123,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
                 if (isAvailable) {
                     if (bannerAdView == null) bannerAdView = BannerAds.attach(viewBinding.frameLayoutBanner)
                 } else {
+                    ChapterMrec.destroy()
                     bannerAdView?.let {
                         viewBinding.frameLayoutBanner.removeView(it)
                         it.destroy()
@@ -258,6 +260,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         limitDialog = null
         bannerAdView?.destroy()
         bannerAdView = null
+        ChapterMrec.destroy()
         super.onDestroyView()
     }
 
