@@ -1,0 +1,2 @@
+- Ads now appear more smoothly
+- Fixed ad button text that could not be seen

@@ -1,0 +1,2 @@
+- Les publicités s'affichent plus discrètement
+- Correction du texte invisible sur les boutons publicitaires

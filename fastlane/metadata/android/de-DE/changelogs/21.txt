@@ -1,0 +1,2 @@
+- Werbung wird jetzt unauffälliger angezeigt
+- Unsichtbarer Text auf Werbe-Schaltflächen behoben
