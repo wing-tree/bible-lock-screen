@@ -13,6 +13,7 @@
 """
 import base64
 import datetime
+import http.client
 import json
 import os
 import sqlite3
@@ -144,7 +145,8 @@ def synthesize(token, language, text):
                 token.value = None
             elif e.code not in (429, 500, 503):
                 raise SystemExit(f"TTS error {e.code}: {e.read().decode()[:300]}")
-        except (urllib.error.URLError, TimeoutError) as e:
+        # 연결 끊김(RemoteDisconnected 등)도 다시 시도한다.
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
             print(f"retry: {e}", file=sys.stderr)
         time.sleep(2 ** attempt)
 
