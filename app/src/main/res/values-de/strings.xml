@@ -107,4 +107,9 @@
     <string name="listen_time">Hörzeit</string>
     <string name="listen_remaining_today">Noch %d Min.</string>
     <string name="listen_unlimited">Unbegrenzt</string>
+    <string name="lock_background">Hintergrundbild</string>
+    <string name="lock_background_wallpaper">Hintergrund des Geräts</string>
+    <string name="lock_background_photo">Eigenes Foto</string>
+    <string name="lock_background_pick">Foto auswählen</string>
+    <string name="lock_background_failed">Das Foto konnte nicht geöffnet werden</string>
 </resources>

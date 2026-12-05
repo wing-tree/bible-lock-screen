@@ -116,4 +116,9 @@
     <string name="listen_time">Listening time</string>
     <string name="listen_remaining_today">%d min left</string>
     <string name="listen_unlimited">Unlimited</string>
+    <string name="lock_background">Background image</string>
+    <string name="lock_background_wallpaper">Device wallpaper</string>
+    <string name="lock_background_photo">My photo</string>
+    <string name="lock_background_pick">Choose a photo</string>
+    <string name="lock_background_failed">Couldn\'t open that photo</string>
 </resources>

@@ -111,4 +111,9 @@
     <string name="listen_time">듣기 시간</string>
     <string name="listen_remaining_today">남은 시간 %d분</string>
     <string name="listen_unlimited">무제한</string>
+    <string name="lock_background">배경 이미지</string>
+    <string name="lock_background_wallpaper">기기 배경화면</string>
+    <string name="lock_background_photo">내 사진</string>
+    <string name="lock_background_pick">사진 선택</string>
+    <string name="lock_background_failed">사진을 열 수 없습니다</string>
 </resources>

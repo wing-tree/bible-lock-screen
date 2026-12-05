@@ -6,6 +6,7 @@ import androidx.activity.viewModels
 import androidx.annotation.CallSuper
 import androidx.core.content.IntentCompat
 import com.duke.orca.android.kotlin.biblelockscreen.R
+import com.duke.orca.android.kotlin.biblelockscreen.application.constants.EXTRA_CHECK_PERMISSIONS
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.EXTRA_CONTENT
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.EXTRA_SIMPLE_NAME
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.Application
@@ -17,6 +18,9 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.views.SearchFragment
 import com.duke.orca.android.kotlin.biblelockscreen.bible.views.ChapterPagerFragment
 import com.duke.orca.android.kotlin.biblelockscreen.bible.views.FavoritesFragment
 import com.duke.orca.android.kotlin.biblelockscreen.bible.views.HighlightsFragment
+import com.duke.orca.android.kotlin.biblelockscreen.permission.LockScreenPermissions
+import com.duke.orca.android.kotlin.biblelockscreen.permission.model.Permission
+import com.duke.orca.android.kotlin.biblelockscreen.permission.view.PermissionRationaleDialogFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
@@ -25,8 +29,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 
 @AndroidEntryPoint
-class FragmentContainerActivity : BaseLockScreenActivity() {
+class FragmentContainerActivity : BaseLockScreenActivity(),
+    PermissionRationaleDialogFragment.OnPermissionAllowClickListener {
     private val viewModel by viewModels<FragmentContainerViewModel>()
+
+    // 앱 아이콘으로 열었을 때(EXTRA_CHECK_PERMISSIONS) 잠금화면 권한을 묻는다.
+    private val lockScreenPermissions = LockScreenPermissions(this)
     private val compositeDisposable = CompositeDisposable()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +64,19 @@ class FragmentContainerActivity : BaseLockScreenActivity() {
                 replaceFragment(it)
             }
         } ?: finish()
+
+        if (intent?.getBooleanExtra(EXTRA_CHECK_PERMISSIONS, false) == true) {
+            lockScreenPermissions.check()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lockScreenPermissions.onResume()
+    }
+
+    override fun onPermissionAllowClick(permission: Permission) {
+        lockScreenPermissions.onAllowClick()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

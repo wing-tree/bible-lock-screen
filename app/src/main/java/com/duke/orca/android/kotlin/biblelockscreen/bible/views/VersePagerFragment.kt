@@ -47,8 +47,10 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import io.reactivex.rxjava3.subjects.BehaviorSubject
+import com.duke.orca.android.kotlin.biblelockscreen.lockscreen.LockBackground
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import kotlin.math.abs
 import kotlin.random.Random
@@ -250,6 +252,17 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
             NativeAds.isAvailable.collect { isAvailable ->
                 if (isAvailable) cardBanners?.load()
             }
+        }
+    }
+
+    // 사용자가 고른 배경 사진이 있으면 깔고, 없으면 기기 배경화면이 보이게 비워 둔다.
+    override fun onStart() {
+        super.onStart()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val background = withContext(Dispatchers.IO) { LockBackground.load(requireContext().applicationContext) }
+
+            drawerLayout.background = background
         }
     }
 

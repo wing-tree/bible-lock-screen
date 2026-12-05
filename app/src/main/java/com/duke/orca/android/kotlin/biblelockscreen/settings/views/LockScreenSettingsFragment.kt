@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
@@ -11,8 +14,10 @@ import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.base.LinearLayoutManagerWrapper
 import com.duke.orca.android.kotlin.biblelockscreen.base.views.PreferenceFragment
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
+import com.duke.orca.android.kotlin.biblelockscreen.lockscreen.LockBackground
 import com.duke.orca.android.kotlin.biblelockscreen.lockscreen.service.LockScreenService
 import com.duke.orca.android.kotlin.biblelockscreen.settings.adapters.PreferenceAdapter.AdapterItem
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -22,6 +27,24 @@ class LockScreenSettingsFragment : PreferenceFragment(),
     private object Id {
         const val DISPLAY_AFTER_UNLOCKING = 0L
         const val VERSE_ORDER = 1L
+        const val BACKGROUND = 2L
+    }
+
+    // 사진 선택기(저장소 권한이 필요 없다). 고른 사진을 잠금화면 배경으로 저장한다.
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri ?: return@registerForActivityResult
+
+        val context = requireContext().applicationContext
+
+        lifecycleScope.launch {
+            val saved = withContext(Dispatchers.IO) { LockBackground.save(context, uri) }
+
+            if (saved) {
+                preferenceAdapter.updateSummary(Id.BACKGROUND, backgroundSummary())
+            } else {
+                Toast.makeText(context, R.string.lock_background_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override val toolbar by lazy { viewBinding.toolbar }
@@ -124,6 +147,16 @@ class LockScreenSettingsFragment : PreferenceFragment(),
                     body = getString(R.string.verse_order)
                 )
             )
+
+            add(
+                AdapterItem.Preference(
+                    drawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_round_image_24),
+                    id = Id.BACKGROUND,
+                    onClick = { showBackgroundDialog() },
+                    summary = backgroundSummary(),
+                    body = getString(R.string.lock_background)
+                )
+            )
         }
 
         with(items.toMutableList()) {
@@ -142,6 +175,27 @@ class LockScreenSettingsFragment : PreferenceFragment(),
 
         preferenceAdapter.updateSummary(Id.VERSE_ORDER, getString(VerseOrderChoiceDialogFragment.nameOf(item)))
         dialogFragment.dismiss()
+    }
+
+    private fun backgroundSummary() = getString(
+        if (LockBackground.exists(requireContext())) R.string.lock_background_photo else R.string.lock_background_wallpaper
+    )
+
+    // 기기 배경화면으로 되돌리거나 사진을 고른다.
+    private fun showBackgroundDialog() {
+        val items = arrayOf(getString(R.string.lock_background_wallpaper), getString(R.string.lock_background_pick))
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.lock_background)
+            .setItems(items) { _, which ->
+                if (which == 0) {
+                    LockBackground.clear(requireContext())
+                    preferenceAdapter.updateSummary(Id.BACKGROUND, backgroundSummary())
+                } else {
+                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+            }
+            .show()
     }
 
     private fun bind() {
