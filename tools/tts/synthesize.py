@@ -133,7 +133,7 @@ def build_chapter(token, language, verses, out_base):
         w.writeframes(bytes(pcm))
 
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-c:a", "aac", "-b:a", "40k", "-ac", "1", out_base + ".m4a"],
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-c:a", "libopus", "-b:a", "24k", "-ac", "1", out_base + ".ogg"],
         check=True,
     )
     os.remove(wav_path)
