@@ -11,6 +11,15 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.*
 import androidx.viewpager2.widget.ViewPager2
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
+import android.view.MenuItem
+import com.duke.orca.android.kotlin.biblelockscreen.review.Review
+import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsFragment
+import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
+import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
+import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.ad.ChapterMrec
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
@@ -79,6 +88,44 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
     private var currentBook = 1
     private var currentChapter = 1
 
+    // 앱 아이콘으로 열었으면 뒤로 가기 대신 메뉴(드로어)를 둔다. 잠금화면에서 열면 메뉴는 잠금화면에 있다.
+    private val hasMenu: Boolean
+        get() = arguments?.getBoolean(ARG_MENU) == true
+
+    // 지금 그린 번역본. 메뉴로 연 설정에서 번역본을 바꾸고 돌아오면 다시 그린다.
+    private var shownTranslation = BLANK to BLANK
+
+    private val onBackStackChanged = FragmentManager.OnBackStackChangedListener {
+        if (view == null) return@OnBackStackChangedListener
+
+        val changed = currentTranslation()
+
+        if (changed == shownTranslation) return@OnBackStackChangedListener
+
+        // 보조 번역본은 설정 화면이 이미 다시 열었다.
+        if (changed.first != shownTranslation.first) Database.refresh(requireContext())
+
+        shownTranslation = changed
+        clear()
+        onTranslationChanged()
+    }
+
+    // 드로어가 열려 있으면 뒤로 가기로 닫는다. 이미 닫혀 있으면 스스로 꺼지고 뒤로 가기를 넘긴다.
+    private val closeDrawerCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            // 화면이 있는 동안만 등록돼 있다(viewLifecycleOwner).
+            val drawerLayout = viewBinding.drawerLayout
+
+            if (drawerLayout.isDrawerVisible(GravityCompat.START)) {
+                drawerLayout.closeDrawer(GravityCompat.START)
+                return
+            }
+
+            isEnabled = false
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
     override fun inflate(
         inflater: LayoutInflater,
         container: ViewGroup?
@@ -112,6 +159,11 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         (activity as? BaseLockScreenActivity)?.setNavigationBarColor(ContextCompat.getColor(requireContext(), R.color.toolbar))
         bind()
         observe()
+
+        shownTranslation = currentTranslation()
+        parentFragmentManager.addOnBackStackChangedListener(onBackStackChanged)
+        closeDrawerCallback.isEnabled = false
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeDrawerCallback)
 
         // 광고를 못 보여 주게 되면(광고 제거를 샀다) 장 끝 광고를 뗀다.
         viewLifecycleOwner.lifecycleScope.launch {
@@ -213,6 +265,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
 
         if (isTranslationChanged || isSubTranslationChanged) {
             activityViewModel.setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_RECREATE, true))
+            shownTranslation = currentTranslation()
             clear()
 
             if (isTranslationChanged) {
@@ -238,6 +291,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         limitDialog?.dismiss()
         limitDialog = null
         ChapterMrec.destroy()
+        parentFragmentManager.removeOnBackStackChangedListener(onBackStackChanged)
         super.onDestroyView()
     }
 
@@ -370,8 +424,35 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
 
     private fun bind() {
         with(viewBinding) {
-            toolbar.setNavigationOnClickListener {
-                requireActivity().onBackPressedDispatcher.onBackPressed()
+            if (hasMenu) {
+                toolbar.setNavigationIcon(R.drawable.ic_round_menu_24)
+                toolbar.setNavigationOnClickListener {
+                    drawerLayout.openDrawer(GravityCompat.START)
+                }
+
+                // 이미 성경 화면이다.
+                navigationView.menu.removeItem(R.id.item_bible)
+                navigationView.setNavigationItemSelectedListener { item ->
+                    // 위에 화면을 띄우므로 애니메이션 없이 바로 닫는다.
+                    drawerLayout.closeDrawer(GravityCompat.START, false)
+                    onMenuItemSelected(item)
+                    true
+                }
+
+                drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+                    override fun onDrawerStateChanged(newState: Int) {
+                        closeDrawerCallback.isEnabled = drawerLayout.isDrawerVisible(GravityCompat.START)
+                    }
+
+                    override fun onDrawerClosed(drawerView: View) {
+                        closeDrawerCallback.isEnabled = false
+                    }
+                })
+            } else {
+                drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+                toolbar.setNavigationOnClickListener {
+                    requireActivity().onBackPressedDispatcher.onBackPressed()
+                }
             }
 
             constraintLayoutTranslation.setOnClickListener {
@@ -472,11 +553,30 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
             .commit()
     }
 
+    // 잠금화면 메뉴와 같은 화면을 이 화면 위에 띄운다.
+    private fun onMenuItemSelected(item: MenuItem) {
+        when (item.itemId) {
+            R.id.item_search -> addFragment(SearchFragment())
+            R.id.item_favorites -> addFragment(FavoritesFragment.newInstance(true))
+            R.id.item_settings -> addFragment(SettingsFragment())
+            R.id.item_lock_screen -> addFragment(LockScreenSettingsFragment())
+            R.id.item_font -> addFragment(FontSettingsFragment())
+            R.id.item_store -> addFragment(StoreFragment())
+            R.id.item_share_the_app -> shareApplication(requireContext())
+            R.id.item_write_review -> Review.launchReviewFlow(requireActivity())
+        }
+    }
+
+    private fun currentTranslation() =
+        DataStore.Translation.getFileName(requireContext()) to DataStore.Translation.getSubFileName(requireContext())
+
     private fun onTranslationChanged() {
         setup(currentBook, currentChapter)
     }
 
     companion object {
+        const val ARG_MENU = "menu"
+
         fun newInstance(content: Content): ChapterPagerFragment {
             return ChapterPagerFragment().apply {
                 arguments = Bundle().apply {

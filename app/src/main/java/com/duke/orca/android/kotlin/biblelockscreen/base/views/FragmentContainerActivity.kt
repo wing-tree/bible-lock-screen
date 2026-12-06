@@ -127,7 +127,12 @@ class FragmentContainerActivity : BaseLockScreenActivity(),
         SearchFragment::class.java.simpleName -> SearchFragment()
         ChapterPagerFragment::class.java.simpleName -> intent?.let {
             IntentCompat.getParcelableExtra(it, EXTRA_CONTENT, Content::class.java)
-        }?.let { ChapterPagerFragment.newInstance(it) } ?: ChapterPagerFragment()
+        }?.let { ChapterPagerFragment.newInstance(it) } ?: ChapterPagerFragment().apply {
+            // 앱 아이콘으로 연 성경 화면은 뒤로 가기 대신 메뉴를 둔다.
+            if (intent?.getBooleanExtra(EXTRA_CHECK_PERMISSIONS, false) == true) {
+                arguments = Bundle().apply { putBoolean(ChapterPagerFragment.ARG_MENU, true) }
+            }
+        }
         FavoritesFragment::class.java.simpleName -> FavoritesFragment()
         FontSettingsFragment::class.java.simpleName -> FontSettingsFragment()
         HighlightsFragment::class.java.simpleName -> HighlightsFragment()
