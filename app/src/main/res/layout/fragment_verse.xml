@@ -16,6 +16,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:fadingEdgeLength="@dimen/height_24dp"
+        android:requiresFadingEdge="vertical"
         android:clipChildren="true"
         android:clipToPadding="true"
         android:orientation="vertical"
