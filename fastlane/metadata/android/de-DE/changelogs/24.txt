@@ -1,0 +1,7 @@
+- Das App-Symbol öffnet jetzt direkt die Bibel; das Menü liegt hinter der Schaltfläche oben links
+- Wähle ein Foto als Sperrbildschirm-Hintergrund
+- Bücher in der Buchauswahl suchen
+- Zeilenabstand in den Schrifteinstellungen anpassen
+- Beim erneuten Öffnen geht es dort weiter, wo du im Kapitel aufgehört hast
+- Überarbeitete Symbole und Bildschirme
+- Stabilitätsverbesserungen
