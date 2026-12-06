@@ -19,6 +19,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsF
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlanFragment
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.ad.ChapterMrec
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
@@ -179,6 +180,16 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         }
 
         setFragmentResultListener(RequestKey.HIGHLIGHTS_FRAGMENT) { _, bundle ->
+            val verse = BundleCompat.getParcelable(bundle, Key.CONTENT, Content::class.java)
+
+            verse?.let {
+                clear()
+                setup(it.book, it.chapter, it.verse)
+            }
+        }
+
+        // 읽기 계획에서 고른 장을 첫머리부터 연다.
+        setFragmentResultListener(RequestKey.READING_PLAN) { _, bundle ->
             val verse = BundleCompat.getParcelable(bundle, Key.CONTENT, Content::class.java)
 
             verse?.let {
@@ -545,6 +556,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         when (item.itemId) {
             R.id.item_search -> addFragment(SearchFragment())
             R.id.item_favorites -> addFragment(FavoritesFragment.newInstance(true))
+            R.id.item_reading_plan -> addFragment(ReadingPlanFragment.newInstance(true))
             R.id.item_settings -> addFragment(SettingsFragment())
             R.id.item_lock_screen -> addFragment(LockScreenSettingsFragment())
             R.id.item_font -> addFragment(FontSettingsFragment())

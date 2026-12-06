@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="0dp"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/toolbar"
+        android:theme="@style/Toolbar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="@string/reading_plan"
+        app:titleTextColor="@color/title_text" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nested_scroll_view"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/padding_16dp">
+
+            <!-- 진행 중인 계획 -->
+            <LinearLayout
+                android:id="@+id/linear_layout_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/padding_16dp">
+
+                <TextView
+                    android:id="@+id/text_view_plan"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/high_emphasis"
+                    android:textSize="@dimen/text_size_20dp"
+                    tools:text="1년 성경 읽기" />
+
+                <TextView
+                    android:id="@+id/text_view_day"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_4dp"
+                    android:textColor="@color/medium_emphasis"
+                    android:textSize="@dimen/text_size_14dp"
+                    tools:text="12일째 · 총 365일" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress_indicator"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_16dp"
+                    android:max="100"
+                    app:indicatorColor="@color/accent_text"
+                    app:trackColor="@color/divider"
+                    app:trackCornerRadius="@dimen/corner_radius"
+                    app:trackThickness="@dimen/height_8dp" />
+
+                <TextView
+                    android:id="@+id/text_view_percent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_8dp"
+                    android:textColor="@color/medium_emphasis"
+                    android:textSize="@dimen/text_size_14dp"
+                    tools:text="3% 읽음" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/text_view_done"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_16dp"
+                android:layout_marginBottom="@dimen/margin_8dp"
+                android:background="@drawable/rounded_corners"
+                android:backgroundTint="@color/divider"
+                android:drawablePadding="@dimen/padding_8dp"
+                android:drawableTint="@color/accent_text"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/height_48dp"
+                android:paddingHorizontal="@dimen/padding_12dp"
+                android:paddingVertical="@dimen/padding_8dp"
+                android:text="@string/plan_today_done"
+                android:textColor="@color/high_emphasis"
+                android:textSize="@dimen/text_size_14dp"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_round_check_circle_24"
+                tools:visibility="visible" />
+
+            <!-- 오늘의 읽기 -->
+            <include
+                android:id="@+id/category_reading"
+                layout="@layout/preference_category" />
+
+            <LinearLayout
+                android:id="@+id/linear_layout_chapters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_start_reading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_16dp"
+                android:layout_marginTop="@dimen/margin_16dp"
+                android:minHeight="@dimen/height_48dp"
+                android:text="@string/plan_start_reading"
+                android:textAllCaps="false"
+                android:textSize="@dimen/text_size_16dp"
+                app:backgroundTint="@color/accent_text"
+                app:cornerRadius="@dimen/corner_radius" />
+
+            <TextView
+                android:id="@+id/text_view_completed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="@dimen/padding_16dp"
+                android:text="@string/plan_completed"
+                android:textColor="@color/high_emphasis"
+                android:textSize="@dimen/text_size_16dp"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_change_plan"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/margin_8dp"
+                android:minHeight="@dimen/height_48dp"
+                android:text="@string/plan_change"
+                android:textAllCaps="false"
+                android:textColor="@color/medium_emphasis"
+                android:textSize="@dimen/text_size_14dp" />
+
+            <!-- 계획 고르기 -->
+            <include
+                android:id="@+id/category_plans"
+                layout="@layout/preference_category" />
+
+            <LinearLayout
+                android:id="@+id/linear_layout_plans"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

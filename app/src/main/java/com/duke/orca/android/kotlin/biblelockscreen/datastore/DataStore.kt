@@ -270,6 +270,17 @@ object DataStore {
         fun putBookmarkMoved(context: Context, value: Boolean) = putAsync(context, PreferencesKeys.Record.isBookmarkMoved, value)
     }
 
+    object Plan {
+        // 고른 읽기 계획(ReadingPlan.id, 0 이면 없음), 읽은 장(Chapter.code), 마지막으로 하루 분량을 마친 날(epoch day).
+        fun getId(context: Context) = getInt(context, PreferencesKeys.Plan.id, 0)
+        fun getRead(context: Context): Set<String> = get(context, PreferencesKeys.Plan.read, emptySet())
+        fun getDoneOn(context: Context) = get(context, PreferencesKeys.Plan.doneOn, 0L)
+
+        fun putId(context: Context, value: Int) = putAsync(context, PreferencesKeys.Plan.id, value)
+        fun putRead(context: Context, value: Set<String>) = putAsync(context, PreferencesKeys.Plan.read, value)
+        fun putDoneOn(context: Context, value: Long) = putAsync(context, PreferencesKeys.Plan.doneOn, value)
+    }
+
     object Translation {
         fun getFileName(context: Context): String = getString(context, PreferencesKeys.Translation.fileName, BLANK)
 

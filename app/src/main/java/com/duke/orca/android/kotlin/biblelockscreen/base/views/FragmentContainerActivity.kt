@@ -25,6 +25,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsF
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlanFragment
 import dagger.hilt.android.AndroidEntryPoint
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 
@@ -136,6 +137,7 @@ class FragmentContainerActivity : BaseLockScreenActivity(),
         FavoritesFragment::class.java.simpleName -> FavoritesFragment()
         FontSettingsFragment::class.java.simpleName -> FontSettingsFragment()
         HighlightsFragment::class.java.simpleName -> HighlightsFragment()
+        ReadingPlanFragment::class.java.simpleName -> ReadingPlanFragment()
         LockScreenSettingsFragment::class.java.simpleName -> LockScreenSettingsFragment()
         SettingsFragment::class.java.simpleName -> SettingsFragment()
         StoreFragment::class.java.simpleName -> StoreFragment()

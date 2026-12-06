@@ -117,4 +117,23 @@
     <string name="lock_background_photo">내 사진</string>
     <string name="lock_background_pick">사진 선택</string>
     <string name="lock_background_failed">사진을 열 수 없습니다</string>
+
+    <!-- 읽기 계획 -->
+    <string name="reading_plan">읽기 계획</string>
+    <string name="todays_reading">오늘의 읽기</string>
+    <string name="next_reading">다음 읽기</string>
+    <string name="plan_bible_year">1년 성경 읽기</string>
+    <string name="plan_new_testament_90">90일 신약 읽기</string>
+    <string name="plan_gospels_30">30일 복음서 읽기</string>
+    <string name="plan_summary">하루 약 %1$d장 · %2$d일</string>
+    <string name="plan_choose">계획을 고르세요</string>
+    <string name="plan_day">%1$d일째 · 총 %2$d일</string>
+    <string name="plan_percent">%1$d%% 읽음</string>
+    <string name="plan_start_reading">읽기 시작</string>
+    <string name="plan_today_done">오늘의 읽기를 마쳤습니다</string>
+    <string name="plan_change">계획 바꾸기</string>
+    <string name="plan_change_message">지금 계획의 진행 기록이 지워집니다.</string>
+    <string name="plan_start">시작</string>
+    <string name="plan_completed">계획을 모두 마쳤습니다</string>
+    <string name="plan_chapter_range">%1$s %2$s장</string>
 </resources>

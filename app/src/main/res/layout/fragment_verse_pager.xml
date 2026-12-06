@@ -105,6 +105,36 @@
                         tools:text="Fri, January 1" />
                 </LinearLayout>
 
+                <!-- 읽기 계획의 오늘의 읽기. 누르면 그 장을 연다. 계획이 없거나 오늘 분량을 마쳤으면 숨긴다. -->
+                <TextView
+                    android:id="@+id/text_view_reading_plan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/height_36dp"
+                    android:layout_marginTop="@dimen/margin_8dp"
+                    android:layout_marginEnd="@dimen/margin_16dp"
+                    android:background="@drawable/rounded_corners_large"
+                    android:backgroundTint="#40000000"
+                    android:drawablePadding="@dimen/padding_4dp"
+                    android:drawableTint="@color/white"
+                    android:ellipsize="end"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingStart="@dimen/padding_12dp"
+                    android:paddingEnd="@dimen/padding_8dp"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/text_size_14dp"
+                    android:visibility="gone"
+                    app:drawableEndCompat="@drawable/ic_round_chevron_right_24"
+                    app:drawableStartCompat="@drawable/ic_round_event_available_24"
+                    app:layout_constrainedWidth="true"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0"
+                    app:layout_constraintStart_toStartOf="@+id/linear_layout_date_time"
+                    app:layout_constraintTop_toBottomOf="@+id/linear_layout_date_time"
+                    tools:text="오늘의 읽기 · 창세기 1–3장"
+                    tools:visibility="visible" />
+
                 <LinearLayout
                     android:id="@+id/linear_layout_icon"
                     android:layout_width="wrap_content"

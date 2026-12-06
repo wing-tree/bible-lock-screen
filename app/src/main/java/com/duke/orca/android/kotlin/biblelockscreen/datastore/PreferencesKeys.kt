@@ -82,6 +82,13 @@ object PreferencesKeys {
         val verseOrder = intPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.verseOrder")
     }
 
+    object Plan {
+        private const val OBJECT_NAME = "Plan"
+        val id = intPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.id")
+        val read = stringSetPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.read")
+        val doneOn = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.doneOn")
+    }
+
     object Translation {
         private const val OBJECT_NAME = "Translation"
         val fileName = stringPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.fileName")

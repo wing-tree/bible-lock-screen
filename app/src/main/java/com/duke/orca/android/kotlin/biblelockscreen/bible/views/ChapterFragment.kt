@@ -32,6 +32,8 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.ChapterView
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentChapterBinding
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.listen.BibleReader
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlans
+import android.widget.Toast
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.combine
@@ -110,6 +112,7 @@ class ChapterFragment : ViewStubFragment(),
                 addOnScrollListener(object : RecyclerView.OnScrollListener() {
                     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                         loadMrecNearEnd()
+                        markReadAtEnd()
                     }
                 })
 
@@ -124,7 +127,10 @@ class ChapterFragment : ViewStubFragment(),
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 // 옆 장은 미리 그려 두므로(그땐 RESUMED 가 아니라 받지 않음), 스크롤이 없는 짧은 장은 이 장을 볼 때 한 번 더 본다.
-                _viewBinding?.recyclerViewChapter?.post { loadMrecNearEnd() }
+                _viewBinding?.recyclerViewChapter?.post {
+                    loadMrecNearEnd()
+                    markReadAtEnd()
+                }
 
                 try {
                     combine(ChapterMrec.isReady, NativeAds.isAvailable) { ready, available -> ready && available }
@@ -151,6 +157,25 @@ class ChapterFragment : ViewStubFragment(),
 
         if (count > 0 && layoutManager.findLastVisibleItemPosition() >= count - MREC_LOAD_AHEAD) {
             ChapterMrec.load()
+        }
+    }
+
+    // 이 장을 읽기 계획에서 읽음으로 남겼는지(화면마다 한 번만 저장한다).
+    private var isMarkedRead = false
+
+    // 지금 보고 있는 장의 마지막 절이 화면에 보이면 읽기 계획에서 읽음으로 남긴다. 그날 분량을 마치면 알린다.
+    private fun markReadAtEnd() {
+        if (isMarkedRead || isResumed.not()) return
+
+        val layoutManager = _viewBinding?.recyclerViewChapter?.layoutManager as? LinearLayoutManager ?: return
+        val count = wordAdapter.itemCount
+
+        if (count == 0 || layoutManager.findLastVisibleItemPosition() < count - 1) return
+
+        isMarkedRead = true
+
+        if (ReadingPlans.setRead(requireContext(), book, chapter, true)) {
+            Toast.makeText(requireContext(), R.string.plan_today_done, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -225,6 +250,7 @@ class ChapterFragment : ViewStubFragment(),
         viewModel.pair.observe(viewLifecycleOwner, { (adapterItems, font) ->
             wordAdapter.submitList(adapterItems) {
                 wordAdapter.setFont(font)
+                _viewBinding?.recyclerViewChapter?.post { markReadAtEnd() }
                 showReading(BibleReader.state.value)
             }
         })

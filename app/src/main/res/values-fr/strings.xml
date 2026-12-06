@@ -113,4 +113,23 @@
     <string name="lock_background_photo">Ma photo</string>
     <string name="lock_background_pick">Choisir une photo</string>
     <string name="lock_background_failed">Impossible d\'ouvrir cette photo</string>
+
+    <!-- 읽기 계획 -->
+    <string name="reading_plan">Plan de lecture</string>
+    <string name="todays_reading">Lecture du jour</string>
+    <string name="next_reading">Lecture suivante</string>
+    <string name="plan_bible_year">La Bible en un an</string>
+    <string name="plan_new_testament_90">Le Nouveau Testament en 90 jours</string>
+    <string name="plan_gospels_30">Les Évangiles en 30 jours</string>
+    <string name="plan_summary">Environ %1$d chapitres par jour · %2$d jours</string>
+    <string name="plan_choose">Choisissez un plan</string>
+    <string name="plan_day">Jour %1$d sur %2$d</string>
+    <string name="plan_percent">%1$d%% lu</string>
+    <string name="plan_start_reading">Commencer la lecture</string>
+    <string name="plan_today_done">Lecture du jour terminée</string>
+    <string name="plan_change">Changer de plan</string>
+    <string name="plan_change_message">La progression du plan actuel sera effacée.</string>
+    <string name="plan_start">Commencer</string>
+    <string name="plan_completed">Plan terminé</string>
+    <string name="plan_chapter_range">%1$s %2$s</string>
 </resources>

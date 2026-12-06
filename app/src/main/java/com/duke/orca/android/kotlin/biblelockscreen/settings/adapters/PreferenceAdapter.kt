@@ -36,8 +36,13 @@ class PreferenceAdapter: ListAdapter<PreferenceAdapter.AdapterItem, PreferenceAd
                         viewBinding.textViewBody.text = adapterItem.body
                         viewBinding.textViewSummary.text = adapterItem.summary
 
+                        // 한 줄이면 56dp, 설명까지 두 줄이면 72dp(Material 목록 높이).
                         if (adapterItem.summary.isBlank()) {
                             viewBinding.textViewSummary.hide()
+                            viewBinding.linearLayout.minimumHeight = itemView.resources.getDimensionPixelSize(R.dimen.height_56dp)
+                        } else {
+                            viewBinding.textViewSummary.show()
+                            viewBinding.linearLayout.minimumHeight = itemView.resources.getDimensionPixelSize(R.dimen.height_72dp)
                         }
 
                         viewBinding.root.setOnClickListener {

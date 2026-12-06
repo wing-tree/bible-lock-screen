@@ -39,6 +39,10 @@ import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsF
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlanFragment
+import com.duke.orca.android.kotlin.biblelockscreen.plan.Chapter
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlans
+import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
 import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import com.google.android.material.navigation.NavigationView
 import dagger.hilt.android.AndroidEntryPoint
@@ -251,6 +255,40 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
 
             drawerLayout.background = background
         }
+
+        showReadingPlan()
+    }
+
+    // 읽기 계획이 있고 오늘 분량이 남았으면 오늘의 읽기를 보여 주고, 누르면 아직 읽지 않은 첫 장을 연다.
+    private fun showReadingPlan() {
+        val context = requireContext()
+        val chapters = if (ReadingPlans.isTodayDone(context)) emptyList() else ReadingPlans.todays(context)
+        val read = ReadingPlans.read(context)
+        val next = chapters.firstOrNull { it !in read }
+
+        with(viewBinding.textViewReadingPlan) {
+            if (next == null) {
+                visibility = View.GONE
+                return
+            }
+
+            val bible = viewModel.bibleBook
+            val label = Chapter.label(chapters, { bible.name(it) }) { name, range ->
+                getString(R.string.plan_chapter_range, name, range)
+            }
+
+            text = "${getString(R.string.todays_reading)} · $label"
+            visibility = View.VISIBLE
+            setOnClickListener {
+                Intent(requireContext(), FragmentContainerActivity::class.java).also {
+                    it.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    it.putExtra(EXTRA_SIMPLE_NAME, ChapterPagerFragment::class.java.simpleName)
+                    it.putExtra(EXTRA_CONTENT, Content(Chapter.book(next), Chapter.chapter(next), 1, ""))
+                    getActivityResultLauncher(Key.FRAGMENT_CONTAINER)?.launch(it)
+                    overridePendingTransition(R.anim.slide_in_right, R.anim.z_adjustment_bottom)
+                }
+            }
+        }
     }
 
     override fun onStop() {
@@ -283,6 +321,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
             R.id.item_search -> launchFragmentContainerActivity(SearchFragment::class.java.simpleName)
             R.id.item_favorites -> launchFragmentContainerActivity(FavoritesFragment::class.java.simpleName)
             R.id.item_bible -> launchFragmentContainerActivity(ChapterPagerFragment::class.java.simpleName)
+            R.id.item_reading_plan -> launchFragmentContainerActivity(ReadingPlanFragment::class.java.simpleName)
             R.id.item_settings -> launchFragmentContainerActivity(SettingsFragment::class.java.simpleName)
             R.id.item_lock_screen -> launchFragmentContainerActivity(LockScreenSettingsFragment::class.java.simpleName)
             R.id.item_font -> launchFragmentContainerActivity(FontSettingsFragment::class.java.simpleName)
