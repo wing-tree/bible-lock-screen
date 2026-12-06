@@ -82,6 +82,16 @@
                     tools:text="3% 읽음" />
             </LinearLayout>
 
+            <!-- 날짜 띠. 날을 골라 그날 분량을 본다. -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_view_days"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/padding_12dp"
+                android:paddingBottom="@dimen/padding_8dp" />
+
             <TextView
                 android:id="@+id/text_view_done"
                 android:layout_width="match_parent"
@@ -96,7 +106,6 @@
                 android:minHeight="@dimen/height_48dp"
                 android:paddingHorizontal="@dimen/padding_12dp"
                 android:paddingVertical="@dimen/padding_8dp"
-                android:text="@string/plan_today_done"
                 android:textColor="@color/high_emphasis"
                 android:textSize="@dimen/text_size_14dp"
                 android:visibility="gone"
@@ -124,6 +133,20 @@
                 android:text="@string/plan_start_reading"
                 android:textAllCaps="false"
                 android:textSize="@dimen/text_size_16dp"
+                app:backgroundTint="@color/accent_text"
+                app:cornerRadius="@dimen/corner_radius" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_next_day"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_16dp"
+                android:layout_marginTop="@dimen/margin_16dp"
+                android:minHeight="@dimen/height_48dp"
+                android:text="@string/plan_next_day"
+                android:textAllCaps="false"
+                android:textSize="@dimen/text_size_16dp"
+                android:visibility="gone"
                 app:backgroundTint="@color/accent_text"
                 app:cornerRadius="@dimen/corner_radius" />
 

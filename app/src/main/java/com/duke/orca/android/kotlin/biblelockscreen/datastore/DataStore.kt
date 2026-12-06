@@ -279,6 +279,10 @@ object DataStore {
         fun putId(context: Context, value: Int) = putAsync(context, PreferencesKeys.Plan.id, value)
         fun putRead(context: Context, value: Set<String>) = putAsync(context, PreferencesKeys.Plan.read, value)
         fun putDoneOn(context: Context, value: Long) = putAsync(context, PreferencesKeys.Plan.doneOn, value)
+
+        // 마지막으로 마친 날(ReadingPlan 의 0 부터 센 날). 그날 계획 화면을 열면 마친 날을 그대로 보여 준다.
+        fun getDoneDay(context: Context) = getInt(context, PreferencesKeys.Plan.doneDay, -1)
+        fun putDoneDay(context: Context, value: Int) = putAsync(context, PreferencesKeys.Plan.doneDay, value)
     }
 
     object Translation {

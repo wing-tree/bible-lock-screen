@@ -21,6 +21,7 @@ object ReadingPlans {
         DataStore.Plan.putId(context, plan.id)
         DataStore.Plan.putRead(context, emptySet())
         DataStore.Plan.putDoneOn(context, 0L)
+        DataStore.Plan.putDoneDay(context, -1)
         _version.value++
     }
 
@@ -34,28 +35,48 @@ object ReadingPlans {
         return plan.day(plan.currentDay(read(context)))
     }
 
-    // 장을 읽음·안 읽음으로 바꾼다. 이번에 그날 분량을 마쳤으면 true.
-    fun setRead(context: Context, book: Int, chapter: Int, isRead: Boolean): Boolean {
-        val plan = current(context) ?: return false
+    // 오늘 마친 날(0 부터). 오늘 마친 날이 없으면 -1.
+    fun todayDoneDay(context: Context) = if (isTodayDone(context)) DataStore.Plan.getDoneDay(context) else -1
+
+    fun isInPlan(context: Context, book: Int, chapter: Int) = current(context)?.contains(Chapter.code(book, chapter)) == true
+
+    fun isRead(context: Context, book: Int, chapter: Int) = Chapter.code(book, chapter) in read(context)
+
+    // 장을 읽음·안 읽음으로 바꾼다. 이번에 그 장이 든 날을 다 마쳤으면 그날(0 부터), 아니면 -1.
+    fun setRead(context: Context, book: Int, chapter: Int, isRead: Boolean): Int {
+        val plan = current(context) ?: return -1
         val code = Chapter.code(book, chapter)
 
-        if (plan.contains(code).not()) return false
+        if (plan.contains(code).not()) return -1
 
         val before = read(context)
 
-        if ((code in before) == isRead) return false
+        if ((code in before) == isRead) return -1
 
         val after = if (isRead) before + code else before - code
 
         DataStore.Plan.putRead(context, after.map { it.toString() }.toSet())
 
-        val isDayDone = isRead && plan.day(plan.currentDay(before)).let { day -> code in day && day.all { it in after } }
+        val day = plan.dayOf(code)
+        val isDayDone = isRead && plan.isDayDone(day, after)
 
-        if (isDayDone) DataStore.Plan.putDoneOn(context, today())
+        if (isDayDone) {
+            DataStore.Plan.putDoneOn(context, today())
+            DataStore.Plan.putDoneDay(context, day)
+        }
 
         _version.value++
 
-        return isDayDone
+        return if (isDayDone) day else -1
+    }
+
+    // 그날 분량에서 이 장 다음으로 읽지 않은 장(없으면 null).
+    fun nextUnread(context: Context, book: Int, chapter: Int): Int? {
+        val plan = current(context) ?: return null
+        val read = read(context)
+        val day = plan.day(plan.dayOf(Chapter.code(book, chapter)))
+
+        return day.firstOrNull { it !in read }
     }
 
     private fun today() = LocalDate.now().toEpochDay()

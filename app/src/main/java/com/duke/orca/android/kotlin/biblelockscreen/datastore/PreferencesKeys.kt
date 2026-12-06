@@ -87,6 +87,7 @@ object PreferencesKeys {
         val id = intPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.id")
         val read = stringSetPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.read")
         val doneOn = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.doneOn")
+        val doneDay = intPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.doneDay")
     }
 
     object Translation {

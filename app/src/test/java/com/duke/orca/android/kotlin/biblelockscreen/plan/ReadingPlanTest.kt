@@ -75,6 +75,17 @@ class ReadingPlanTest {
     }
 
     @Test
+    fun dayOfMatchesDays() {
+        ReadingPlan.entries.forEach { plan ->
+            (0 until plan.days).forEach { day ->
+                plan.day(day).forEach { assertEquals(plan.name, day, plan.dayOf(it)) }
+            }
+        }
+
+        assertEquals(-1, ReadingPlan.GOSPELS_30.dayOf(Chapter.code(1, 1)))
+    }
+
+    @Test
     fun containsOnlyPlanChapters() {
         assertTrue(ReadingPlan.GOSPELS_30.contains(Chapter.code(43, 21)))
         assertFalse(ReadingPlan.GOSPELS_30.contains(Chapter.code(44, 1)))

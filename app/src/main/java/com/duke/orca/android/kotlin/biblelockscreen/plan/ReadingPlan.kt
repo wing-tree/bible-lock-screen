@@ -31,6 +31,17 @@ enum class ReadingPlan(val id: Int, val books: IntRange, val days: Int) {
         return chapters.subList(from, until)
     }
 
+    // 장이 든 날(0 부터). 계획에 없는 장이면 -1.
+    fun dayOf(code: Int): Int {
+        val index = chapters.indexOf(code)
+
+        if (index < 0) return -1
+
+        return (0 until days).first { (it + 1) * chapters.size / days > index }
+    }
+
+    fun isDayDone(day: Int, read: Set<Int>) = day(day).let { it.isNotEmpty() && it.all { code -> code in read } }
+
     // 아직 다 읽지 않은 첫째 날(0 부터). 모두 읽었으면 days.
     fun currentDay(read: Set<Int>): Int = (0 until days).firstOrNull { day -> day(day).any { it !in read } } ?: days
 

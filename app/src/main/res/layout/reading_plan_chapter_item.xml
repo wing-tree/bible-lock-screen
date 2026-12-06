@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 읽기 계획의 장 한 줄. 왼쪽 체크로 읽음을 바꾸고, 줄을 누르면 그 장을 연다. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="@dimen/height_48dp"
+    android:minHeight="@dimen/height_56dp"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/padding_16dp"
-    android:paddingEnd="@dimen/padding_4dp">
+    android:paddingStart="@dimen/padding_4dp"
+    android:paddingEnd="@dimen/padding_8dp">
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/check_box"
+        android:layout_width="@dimen/width_48dp"
+        android:layout_height="@dimen/height_48dp"
+        android:layout_marginEnd="@dimen/margin_8dp"
+        android:buttonTint="@color/accent_text" />
 
     <TextView
         android:id="@+id/text_view_chapter"
@@ -20,11 +29,10 @@
         android:textSize="@dimen/text_size_16dp"
         tools:text="창세기 1장" />
 
-    <com.google.android.material.checkbox.MaterialCheckBox
-        android:id="@+id/check_box"
-        android:layout_width="@dimen/width_48dp"
-        android:layout_height="@dimen/height_48dp"
-        android:buttonTint="@color/accent_text"
-        android:clickable="false"
-        android:focusable="false" />
+    <ImageView
+        android:layout_width="@dimen/width_24dp"
+        android:layout_height="@dimen/height_24dp"
+        app:srcCompat="@drawable/ic_round_chevron_right_24"
+        app:tint="@color/icon"
+        tools:ignore="ContentDescription" />
 </LinearLayout>

@@ -117,13 +117,12 @@
     <!-- 읽기 계획 -->
     <string name="reading_plan">Plan de lecture</string>
     <string name="todays_reading">Lecture du jour</string>
-    <string name="next_reading">Lecture suivante</string>
     <string name="plan_bible_year">La Bible en un an</string>
     <string name="plan_new_testament_90">Le Nouveau Testament en 90 jours</string>
     <string name="plan_gospels_30">Les Évangiles en 30 jours</string>
     <string name="plan_summary">Environ %1$d chapitres par jour · %2$d jours</string>
     <string name="plan_choose">Choisissez un plan</string>
-    <string name="plan_day">Jour %1$d sur %2$d</string>
+    <string name="plan_days_done">%1$d jours sur %2$d terminés</string>
     <string name="plan_percent">%1$d%% lu</string>
     <string name="plan_start_reading">Commencer la lecture</string>
     <string name="plan_today_done">Lecture du jour terminée</string>
@@ -132,4 +131,9 @@
     <string name="plan_start">Commencer</string>
     <string name="plan_completed">Plan terminé</string>
     <string name="plan_chapter_range">%1$s %2$s</string>
+    <string name="plan_mark_read">Marquer comme lu</string>
+    <string name="plan_marked_read">Lu</string>
+    <string name="plan_next_day">Jour suivant</string>
+    <string name="plan_day_title">Jour %1$d</string>
+    <string name="plan_day_done">Jour %1$d terminé</string>
 </resources>

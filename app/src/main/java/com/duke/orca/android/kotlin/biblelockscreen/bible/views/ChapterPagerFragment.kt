@@ -566,6 +566,18 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         }
     }
 
+    // 읽기 계획에서 다음 장으로 넘어간다. 같은 책이면 넘기고, 다른 책이면 그 책을 첫머리부터 연다.
+    fun openChapter(book: Int, chapter: Int) {
+        if (view == null) return
+
+        if (book == currentBook) {
+            viewBinding.viewPager2.setCurrentItem(chapter.dec(), true)
+        } else {
+            clear()
+            setup(book, chapter, 1)
+        }
+    }
+
     private fun currentTranslation() =
         DataStore.Translation.getFileName(requireContext()) to DataStore.Translation.getSubFileName(requireContext())
 

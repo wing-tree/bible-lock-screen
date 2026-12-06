@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 장 끝 "읽음 완료" 버튼(읽기 계획에 든 장일 때만). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/padding_16dp"
+    android:paddingTop="@dimen/padding_24dp"
+    android:paddingBottom="@dimen/padding_16dp">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/button_mark_read"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/height_48dp"
+        android:text="@string/plan_mark_read"
+        android:textAllCaps="false"
+        android:textSize="@dimen/text_size_16dp"
+        app:backgroundTint="@color/accent_text"
+        app:cornerRadius="@dimen/corner_radius"
+        app:iconGravity="textStart" />
+
+</FrameLayout>
