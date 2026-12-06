@@ -146,7 +146,12 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
             runBlocking {
                 val recentlyRead = viewModel.recentlyReadDataStore.data.flowOn(Dispatchers.IO).first()
 
-                setup(recentlyRead.book, recentlyRead.chapter, 1)
+                // 저장 파일이 비어 있으면(갑자기 꺼져 0바이트로 남는 등) 0권 0장이 읽혀 아무것도 그리지 못한다. 창세기 1장으로 연다.
+                if (recentlyRead.book < 1 || recentlyRead.chapter < 1) {
+                    setup(1, 1, 1)
+                } else {
+                    setup(recentlyRead.book, recentlyRead.chapter, 1)
+                }
             }
         }
 
