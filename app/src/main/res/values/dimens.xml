@@ -187,13 +187,14 @@
     <dimen name="width_240dp">240dp</dimen>
     <dimen name="width_256dp">256dp</dimen>
 
-    <dimen name="text_size_8dp">8dp</dimen>
-    <dimen name="text_size_10dp">10dp</dimen>
-    <dimen name="text_size_12dp">12dp</dimen>
-    <dimen name="text_size_14dp">14dp</dimen>
-    <dimen name="text_size_16dp">16dp</dimen>
-    <dimen name="text_size_20dp">20dp</dimen>
-    <dimen name="text_size_24dp">24dp</dimen>
+    <!-- 화면 글자는 기기 글자 크기를 따르게 sp 로 둔다(이름은 예전 그대로). 성경 본문은 앱 글꼴 크기 설정(dp)을, 큰 시계 숫자는 dp 를 쓴다. -->
+    <dimen name="text_size_8dp">8sp</dimen>
+    <dimen name="text_size_10dp">10sp</dimen>
+    <dimen name="text_size_12dp">12sp</dimen>
+    <dimen name="text_size_14dp">14sp</dimen>
+    <dimen name="text_size_16dp">16sp</dimen>
+    <dimen name="text_size_20dp">20sp</dimen>
+    <dimen name="text_size_24dp">24sp</dimen>
 
     <dimen name="text_size_48dp">48dp</dimen>
     <dimen name="text_size_56dp">56dp</dimen>

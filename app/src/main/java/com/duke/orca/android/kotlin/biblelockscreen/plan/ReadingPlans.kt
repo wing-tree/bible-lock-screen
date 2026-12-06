@@ -63,6 +63,10 @@ object ReadingPlans {
         if (isDayDone) {
             DataStore.Plan.putDoneOn(context, today())
             DataStore.Plan.putDoneDay(context, day)
+        } else if (isRead.not() && todayDoneDay(context) == day) {
+            // 오늘 마친 날의 장을 다시 안 읽음으로 돌리면 오늘 마침도 거둔다(잠금화면 오늘의 읽기가 다시 보이게).
+            DataStore.Plan.putDoneOn(context, -1L)
+            DataStore.Plan.putDoneDay(context, -1)
         }
 
         _version.value++

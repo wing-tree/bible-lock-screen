@@ -3,6 +3,7 @@ package com.duke.orca.android.kotlin.biblelockscreen.bible.adapters
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.LayerDrawable
 import android.os.Parcelable
@@ -17,6 +18,7 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -36,6 +38,12 @@ import kotlinx.parcelize.Parcelize
 class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordAdapter.ViewHolder>(DiffCallback()) {
     private val layoutInflater = LayoutInflater.from(context)
     private val highlightColors = context.resources.getIntArray(R.array.highlight_colors)
+
+    // 다크 모드에선 밝은 칠 위의 흰 글자가 안 읽히므로 칠을 반투명하게 보인다(저장하는 색은 그대로).
+    private val isNight = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    @ColorInt
+    private fun shown(@ColorInt color: Int) = if (isNight && color.isZero().not()) ColorUtils.setAlphaComponent(color, NIGHT_HIGHLIGHT_ALPHA) else color
 
     private var currentFocus: Int = -1
 
@@ -221,15 +229,15 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
             val subWord = item.subWord?.hyphenated()
 
             if (from == to) {
-                textViewWord.setHighlight(to, word)
-                subWord?.let { textViewSubWord.setHighlight(to, it) }
+                textViewWord.setHighlight(shown(to), word)
+                subWord?.let { textViewSubWord.setHighlight(shown(to), it) }
 
                 return null
             }
 
             // 없던 색은 같은 색의 투명에서, 지우는 색은 투명으로 간다.
-            val start = if (from.isZero()) to and 0x00FFFFFF else from
-            val end = if (to.isZero()) from and 0x00FFFFFF else to
+            val start = if (from.isZero()) to and 0x00FFFFFF else shown(from)
+            val end = if (to.isZero()) from and 0x00FFFFFF else shown(to)
             val span = HighlightColorSpan(start)
 
             textViewWord.setHighlightedText(span, word)
@@ -391,5 +399,10 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
         class Highlight(@ColorInt val highlightColor: Int) : OptionsItem()
         class Favorite(val liked: Boolean) : OptionsItem()
         object More : OptionsItem()
+    }
+
+    companion object {
+        // 다크 모드 칠의 불투명도(40%). 흰 글자와의 명암비가 4.5:1 을 넘는다.
+        private const val NIGHT_HIGHLIGHT_ALPHA = 0x66
     }
 }
