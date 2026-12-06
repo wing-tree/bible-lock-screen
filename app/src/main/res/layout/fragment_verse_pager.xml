@@ -353,7 +353,7 @@
                     android:duplicateParentState="true"
                     android:padding="@dimen/padding_12dp"
                     android:scaleType="centerInside"
-                    app:srcCompat="@drawable/ic_round_lock_open_24"
+                    app:srcCompat="@drawable/ic_unlock_90px"
                     app:tint="@color/white"
                     tools:ignore="ContentDescription" />
             </FrameLayout>
