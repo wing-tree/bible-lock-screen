@@ -25,11 +25,11 @@
         android:importantForAutofill="no"
         android:inputType="text"
         android:maxLines="1"
-        android:paddingStart="@dimen/padding_8dp"
-        android:paddingEnd="@dimen/padding_8dp"
+        android:paddingStart="@dimen/padding_12dp"
+        android:paddingEnd="@dimen/padding_12dp"
         android:textColor="@color/text"
         android:textColorHint="@color/medium_emphasis"
-        android:textSize="@dimen/text_size_16dp" />
+        android:textSize="@dimen/text_size_14dp" />
 
     <FrameLayout
         android:layout_width="match_parent"

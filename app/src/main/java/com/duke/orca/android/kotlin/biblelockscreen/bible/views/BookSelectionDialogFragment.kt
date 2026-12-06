@@ -5,6 +5,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.inputmethod.EditorInfo
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
@@ -105,12 +108,15 @@ class BookSelectionDialogFragment : BaseDialogFragment<FragmentBookSelectionDial
 
         // 치는 대로 맞는 책만 남긴다(구약·신약 머리는 뺀다). 비우면 처음 목록으로 돌아간다.
         viewBinding.editTextSearch.doAfterTextChanged { text ->
-            val query = BookSearch.normalize(text?.toString() ?: "")
+            val query = text?.toString().orEmpty()
 
-            if (query.isEmpty()) {
+            if (BookSearch.normalize(query).isEmpty()) {
                 bookChoiceAdapter.submitList(list)
             } else {
-                bookChoiceAdapter.submitList(list.filter { it is AdapterItem.Book && BookSearch.matches(it.index, it.text, query) }) {
+                val names = viewModel.book.names.toList()
+                val matches = BookSearch.search(names, query).map { AdapterItem.Book(names[it.index], it.index, it.highlight) }
+
+                bookChoiceAdapter.submitList(matches) {
                     viewBinding.recyclerView.scrollToPosition(0)
                 }
             }
@@ -154,12 +160,17 @@ class BookSelectionDialogFragment : BaseDialogFragment<FragmentBookSelectionDial
                 if (item is AdapterItem.Book) {
                     viewBinding.textViewTestament.hide()
                     viewBinding.textViewBook.show()
-                    viewBinding.textViewBook.text = item.text
+                    // 검색어에 맞은 글자는 강조색으로 칠한다. 검색 중이 아니면 지금 책을 강조색으로 둔다.
+                    val highlight = item.highlight
 
-                    if (selectedItem == item.text) {
-                        viewBinding.textViewBook.setTextColor(colorSecondary)
-                    } else {
+                    if (highlight != null) {
                         viewBinding.textViewBook.setTextColor(colorText)
+                        viewBinding.textViewBook.text = SpannableString(item.text).apply {
+                            setSpan(ForegroundColorSpan(colorSecondary), highlight.first, highlight.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        }
+                    } else {
+                        viewBinding.textViewBook.text = item.text
+                        viewBinding.textViewBook.setTextColor(if (selectedItem == item.text) colorSecondary else colorText)
                     }
 
                     viewBinding.root.setOnClickListener {
@@ -189,7 +200,9 @@ class BookSelectionDialogFragment : BaseDialogFragment<FragmentBookSelectionDial
 
         data class Book(
             override val text: String,
-            val index: Int
+            val index: Int,
+            // 검색어에 맞은 글자 범위(검색 중이 아니거나 이름 밖에서 맞았으면 null).
+            val highlight: IntRange? = null
         ) : AdapterItem() {
             val book: Int
                 get() = index.inc()
