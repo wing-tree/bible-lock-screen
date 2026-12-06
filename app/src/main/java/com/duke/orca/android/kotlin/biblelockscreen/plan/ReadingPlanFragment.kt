@@ -46,6 +46,10 @@ class ReadingPlanFragment : BaseFragment<FragmentReadingPlanBinding>() {
     // 보고 있는 날(0 부터). -1 이면 처음 그릴 때 정한다(오늘 마친 날, 없으면 아직 다 읽지 않은 첫째 날).
     private var selectedDay = -1
 
+    // 지금 그려 둔 장 줄(장 코드, 줄)과 그 줄을 만든 계획·날.
+    private var chapterRows: List<Pair<Int, ReadingPlanChapterItemBinding>> = emptyList()
+    private var chapterRowsKey: Pair<ReadingPlan, Int>? = null
+
     private val dayAdapter = DayAdapter { day ->
         selectedDay = day
         render()
@@ -57,6 +61,10 @@ class ReadingPlanFragment : BaseFragment<FragmentReadingPlanBinding>() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // 뷰를 다시 만들었으면(뒤로 돌아옴) 장 줄도 새로 만든다.
+        chapterRows = emptyList()
+        chapterRowsKey = null
 
         viewBinding.categoryPlans.textViewCategory.setText(R.string.plan_choose)
         viewBinding.buttonChangePlan.setOnClickListener {
@@ -151,6 +159,8 @@ class ReadingPlanFragment : BaseFragment<FragmentReadingPlanBinding>() {
 
             if (plan == null) {
                 linearLayoutChapters.removeAllViews()
+                chapterRows = emptyList()
+                chapterRowsKey = null
                 return
             }
 
@@ -183,24 +193,36 @@ class ReadingPlanFragment : BaseFragment<FragmentReadingPlanBinding>() {
 
             val chapters = plan.day(day)
 
-            linearLayoutChapters.removeAllViews()
+            // 계획·날이 바뀔 때만 줄을 새로 만든다. 체크만 바뀌면 있는 줄을 고쳐, 다른 줄의 체크 애니메이션이 다시 돌지 않게 한다.
+            val rowsKey = plan to day
+            val isNewRows = rowsKey != chapterRowsKey
 
-            chapters.forEach { code ->
-                ReadingPlanChapterItemBinding.inflate(layoutInflater, linearLayoutChapters, true).apply {
-                    val isRead = code in read
+            if (isNewRows) {
+                chapterRowsKey = rowsKey
+                linearLayoutChapters.removeAllViews()
+                chapterRows = chapters.map { code ->
+                    code to ReadingPlanChapterItemBinding.inflate(layoutInflater, linearLayoutChapters, true).apply {
+                        textViewChapter.text = label(listOf(code))
+                        checkBox.setOnClickListener {
+                            val isRead = code !in ReadingPlans.read(context)
+                            val doneDay = ReadingPlans.setRead(context, Chapter.book(code), Chapter.chapter(code), isRead)
 
-                    textViewChapter.text = label(listOf(code))
-                    textViewChapter.setTextColor(
-                        ContextCompat.getColor(context, if (isRead) R.color.medium_emphasis else R.color.high_emphasis)
-                    )
-                    checkBox.isChecked = isRead
-                    checkBox.setOnClickListener {
-                        val doneDay = ReadingPlans.setRead(context, Chapter.book(code), Chapter.chapter(code), isRead.not())
-
-                        if (doneDay >= 0) PlanDialogs.showDayDone(context, plan, doneDay)
+                            if (doneDay >= 0) PlanDialogs.showDayDone(context, plan, doneDay)
+                        }
+                        root.setOnClickListener { open(Chapter.book(code), Chapter.chapter(code)) }
                     }
-                    root.setOnClickListener { open(Chapter.book(code), Chapter.chapter(code)) }
                 }
+            }
+
+            chapterRows.forEach { (code, row) ->
+                val isRead = code in read
+
+                row.textViewChapter.setTextColor(
+                    ContextCompat.getColor(context, if (isRead) R.color.medium_emphasis else R.color.high_emphasis)
+                )
+                row.checkBox.isChecked = isRead
+                // 새로 만든 줄은 애니메이션 없이 바로 그 상태로 보인다.
+                if (isNewRows) row.checkBox.jumpDrawablesToCurrentState()
             }
 
             // 그날 분량에서 아직 읽지 않은 첫 장부터 연다.
