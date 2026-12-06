@@ -28,7 +28,7 @@
         android:paddingBottom="@dimen/padding_4dp"
         android:paddingTop="@dimen/padding_4dp"
         android:textColor="@color/white"
-        android:textSize="@dimen/text_size_14dp"
+        android:textSize="@dimen/text_size_14sp"
         android:textStyle="bold"
         tools:text="150"
         tools:textColor="@color/text"/>

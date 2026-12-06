@@ -96,12 +96,12 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
                         }
                     }
 
-                    binding.textViewWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size)
+                    binding.textViewWord.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
                     binding.textViewWord.typeface =
                         Typeface.create(typeface, if (bold) Typeface.BOLD else Typeface.NORMAL)
                     binding.textViewWord.gravity = textAlignment
 
-                    binding.textViewSubWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size)
+                    binding.textViewSubWord.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
                     binding.textViewSubWord.typeface =
                         Typeface.create(typeface, if (bold) Typeface.BOLD else Typeface.NORMAL)
                     binding.textViewSubWord.gravity = textAlignment
@@ -115,15 +115,15 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
                             }
                         )
                     ) {
-                        binding.textViewBook.setTextSize(TypedValue.COMPLEX_UNIT_DIP, this)
-                        binding.textViewChapter.setTextSize(TypedValue.COMPLEX_UNIT_DIP, this)
-                        binding.textViewColon.setTextSize(TypedValue.COMPLEX_UNIT_DIP, this)
-                        binding.textViewVerse.setTextSize(TypedValue.COMPLEX_UNIT_DIP, this)
+                        binding.textViewBook.setTextSize(TypedValue.COMPLEX_UNIT_SP, this)
+                        binding.textViewChapter.setTextSize(TypedValue.COMPLEX_UNIT_SP, this)
+                        binding.textViewColon.setTextSize(TypedValue.COMPLEX_UNIT_SP, this)
+                        binding.textViewVerse.setTextSize(TypedValue.COMPLEX_UNIT_SP, this)
 
-                        binding.textViewSubBook.setTextSize(TypedValue.COMPLEX_UNIT_DIP, this)
-                        binding.textViewSubChapter.setTextSize(TypedValue.COMPLEX_UNIT_DIP, this)
-                        binding.textViewSubColon.setTextSize(TypedValue.COMPLEX_UNIT_DIP, this)
-                        binding.textViewSubVerse.setTextSize(TypedValue.COMPLEX_UNIT_DIP, this)
+                        binding.textViewSubBook.setTextSize(TypedValue.COMPLEX_UNIT_SP, this)
+                        binding.textViewSubChapter.setTextSize(TypedValue.COMPLEX_UNIT_SP, this)
+                        binding.textViewSubColon.setTextSize(TypedValue.COMPLEX_UNIT_SP, this)
+                        binding.textViewSubVerse.setTextSize(TypedValue.COMPLEX_UNIT_SP, this)
                     }
 
                     currentFont = this

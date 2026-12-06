@@ -60,10 +60,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_16dp"
-            android:fontFamily="sans-serif-light"
             android:text="@string/no_results_found"
             android:textColor="@color/nothing_found"
-            android:textSize="@dimen/text_size_24dp"
+            android:textSize="@dimen/text_size_24sp"
             android:textStyle="bold"/>
 
     </LinearLayout>

@@ -32,6 +32,8 @@
     <color name="error_text">#B00020</color>
 
     <color name="accent">@color/secondary</color>
+    <!-- 글자에 쓰는 강조색. 라이트 모드의 secondary(하늘색 200)는 흰 바탕에서 대비가 약 1.6:1 이라 글자엔 진한 하늘색(800)을 쓴다. -->
+    <color name="accent_text">#0277BD</color>
 
     <color name="background_recycler_view">@color/grey_100</color>
 

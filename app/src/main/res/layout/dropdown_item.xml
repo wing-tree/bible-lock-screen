@@ -8,6 +8,6 @@
     android:ellipsize="marquee"
     android:singleLine="true"
     android:textAppearance="?android:attr/textAppearanceLargePopupMenu"
-    android:textSize="@dimen/text_size_14dp"
+    android:textSize="@dimen/text_size_14sp"
     android:textStyle="bold"
     tools:text="레위기" />

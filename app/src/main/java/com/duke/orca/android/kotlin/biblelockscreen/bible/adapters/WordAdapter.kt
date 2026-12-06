@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.drawable.LayerDrawable
 import android.os.Parcelable
 import android.util.TypedValue
+import kotlin.math.roundToInt
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -142,15 +144,20 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
 
                     with(viewBinding) {
                         currentFont?.let {
-                            textViewVerse.setTextSize(TypedValue.COMPLEX_UNIT_DIP, it.size)
-                            textViewWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, it.size)
+                            textViewVerse.setTextSize(TypedValue.COMPLEX_UNIT_SP, it.size)
+                            textViewWord.setTextSize(TypedValue.COMPLEX_UNIT_SP, it.size)
                             textViewWord.gravity = it.textAlignment
 
-                            textViewSubWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, it.size)
+                            textViewSubWord.setTextSize(TypedValue.COMPLEX_UNIT_SP, it.size)
                             textViewSubWord.gravity = it.textAlignment
                         }
 
                         textViewVerse.text = verse
+
+                        // 절 번호 칸을 그 장의 가장 긴 번호 폭으로 맞춰(오른쪽 정렬), 10절·100절부터 본문 시작이 밀리지 않게 한다.
+                        val longest = currentList.maxOfOrNull { (it as? AdapterItem.Word)?.verse ?: 0 } ?: item.verse
+                        textViewVerse.minWidth = textViewVerse.paint.measureText("0".repeat(longest.toString().length)).roundToInt()
+                        textViewVerse.gravity = Gravity.END
 
                         constraintLayout.setBackgroundResource(
                             if (item.verse == readingVerse) R.color.reading else R.color.background

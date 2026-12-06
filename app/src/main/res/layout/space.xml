@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<View
+<!-- 설정 구역 사이. 두꺼운 회색 띠 대신 여백 가운데 얇은 선 하나로 나눈다. -->
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/height_8dp"
-    android:background="@color/space"/>
+    android:layout_height="@dimen/height_16dp">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/height_1dp"
+        android:layout_gravity="center_vertical"
+        android:background="@color/divider" />
+
+</FrameLayout>

@@ -39,7 +39,7 @@
                 android:fontFamily="@font/font_family_nanum_myeongjo"
                 android:scrollbars="vertical"
                 android:textColor="@color/white"
-                android:textSize="@dimen/text_size_20dp"
+                android:textSize="@dimen/text_size_20sp"
                 tools:text="태초에 하나님이 천지를 창조하시니라" />
 
             <FrameLayout
@@ -63,7 +63,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/font_family_nanum_myeongjo"
                         android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_16dp"
+                        android:textSize="@dimen/text_size_16sp"
                         android:textStyle="bold"
                         tools:text="창세기" />
 
@@ -74,7 +74,7 @@
                         android:layout_marginStart="@dimen/margin_8dp"
                         android:fontFamily="@font/font_family_nanum_myeongjo"
                         android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_16dp"
+                        android:textSize="@dimen/text_size_16sp"
                         android:textStyle="bold"
                         tools:text="1" />
 
@@ -88,7 +88,7 @@
                         android:paddingStart="@dimen/padding_4dp"
                         android:text="@string/colon"
                         android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_16dp"
+                        android:textSize="@dimen/text_size_16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -97,7 +97,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/font_family_nanum_myeongjo"
                         android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_16dp"
+                        android:textSize="@dimen/text_size_16sp"
                         android:textStyle="bold"
                         tools:text="1" />
 
@@ -114,7 +114,7 @@
                 android:fontFamily="@font/font_family_nanum_myeongjo"
                 android:scrollbars="vertical"
                 android:textColor="@color/white"
-                android:textSize="@dimen/text_size_20dp"
+                android:textSize="@dimen/text_size_20sp"
                 tools:text="In the beginning God created the heaven and the earth." />
 
             <FrameLayout
@@ -138,7 +138,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/font_family_nanum_myeongjo"
                         android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_16dp"
+                        android:textSize="@dimen/text_size_16sp"
                         android:textStyle="bold"
                         tools:text="Genesis" />
 
@@ -149,7 +149,7 @@
                         android:layout_marginStart="@dimen/margin_8dp"
                         android:fontFamily="@font/font_family_nanum_myeongjo"
                         android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_16dp"
+                        android:textSize="@dimen/text_size_16sp"
                         android:textStyle="bold"
                         tools:text="1" />
 
@@ -163,7 +163,7 @@
                         android:paddingStart="@dimen/padding_4dp"
                         android:text="@string/colon"
                         android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_16dp"
+                        android:textSize="@dimen/text_size_16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -172,7 +172,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/font_family_nanum_myeongjo"
                         android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_16dp"
+                        android:textSize="@dimen/text_size_16sp"
                         android:textStyle="bold"
                         tools:text="1" />
 

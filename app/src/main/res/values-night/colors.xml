@@ -34,4 +34,6 @@
 
 
     <color name="unhighlighted">#61FFFFFF</color>
+    <!-- 글자에 쓰는 강조색. 다크 모드는 secondary(보라 200)로 충분히 보인다. -->
+    <color name="accent_text">@color/secondary</color>
 </resources>

@@ -28,7 +28,7 @@ class FontSizeChoiceDialogFragment : SingleChoiceDialogFragment<Float>() {
     override fun bind(viewBinding: SingleChoiceItemBinding, item: Float) {
         val text = String.format("%.0f", item)
         viewBinding.root.text = text
-        viewBinding.root.setTextSize(TypedValue.COMPLEX_UNIT_DIP, item)
+        viewBinding.root.setTextSize(TypedValue.COMPLEX_UNIT_SP, item)
         viewBinding.root.setOnClickListener {
             onItemClickListener?.onItemClick(this, item)
         }

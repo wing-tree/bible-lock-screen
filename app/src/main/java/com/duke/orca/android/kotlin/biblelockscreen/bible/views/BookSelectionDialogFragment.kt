@@ -151,7 +151,7 @@ class BookSelectionDialogFragment : BaseDialogFragment<FragmentBookSelectionDial
     }
 
     inner class BookSelectionAdapter : ListAdapter<AdapterItem, BookSelectionAdapter.ViewHolder>(DiffCallback()) {
-        private val colorSecondary by lazy { requireContext().getColor(R.color.secondary) }
+        private val colorSecondary by lazy { requireContext().getColor(R.color.accent_text) }
         private val colorText by lazy { requireContext().getColor(R.color.text) }
         private val selectedItem = viewModel.book.name(arguments?.getInt(Key.POSITION) ?: 0)
 

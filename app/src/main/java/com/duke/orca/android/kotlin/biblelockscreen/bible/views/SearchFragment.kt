@@ -56,7 +56,7 @@ class SearchFragment : BaseFragment<FragmentSearchBinding>(),
         }
     }
 
-    private val color by lazy { ContextCompat.getColor(requireContext(), R.color.secondary) }
+    private val color by lazy { ContextCompat.getColor(requireContext(), R.color.accent_text) }
     private val options by lazy { arrayOf(getString(R.string.copy), getString(R.string.share), getString(R.string.share_as_image)) }
 
     private var currentQuery = BLANK

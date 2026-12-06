@@ -61,7 +61,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/font_family_nanum_myeongjo"
-                        android:textSize="@dimen/text_size_14dp"
+                        android:textSize="@dimen/text_size_14sp"
                         android:textStyle="bold"
                         tools:text="개역한글" />
 
@@ -72,7 +72,7 @@
                         android:layout_marginTop="@dimen/margin_4dp"
                         android:fontFamily="@font/font_family_nanum_myeongjo"
                         android:textColor="@color/sub_text"
-                        android:textSize="@dimen/text_size_14dp"
+                        android:textSize="@dimen/text_size_14sp"
                         android:textStyle="bold"
                         tools:text="King James Version"
                         tools:visibility="visible" />
@@ -134,7 +134,7 @@
                     android:inputType="none"
                     android:maxLines="1"
                     android:textColor="@color/text"
-                    android:textSize="@dimen/text_size_14dp"
+                    android:textSize="@dimen/text_size_14sp"
                     android:textStyle="bold"
                     tools:text="데살로니가후서" />
 

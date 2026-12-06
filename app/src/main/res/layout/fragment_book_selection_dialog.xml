@@ -29,7 +29,7 @@
         android:paddingEnd="@dimen/padding_12dp"
         android:textColor="@color/text"
         android:textColorHint="@color/medium_emphasis"
-        android:textSize="@dimen/text_size_14dp" />
+        android:textSize="@dimen/text_size_14sp" />
 
     <FrameLayout
         android:layout_width="match_parent"
