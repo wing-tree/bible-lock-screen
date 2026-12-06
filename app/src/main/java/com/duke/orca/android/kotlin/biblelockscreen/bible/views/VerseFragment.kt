@@ -3,7 +3,6 @@ package com.duke.orca.android.kotlin.biblelockscreen.bible.views
 import android.graphics.Typeface
 import android.os.Bundle
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,7 +12,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import com.duke.orca.android.kotlin.biblelockscreen.R
-import com.duke.orca.android.kotlin.biblelockscreen.ad.CardAd
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.Application
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.BLANK
@@ -47,7 +45,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
     private val onResumed = AtomicBoolean(false)
 
     private var currentFont: Font? = null
-    private var ad: CardAd? = null
+    private var ad: MaxAd? = null
 
     // 카드에 틀만 붙이고 아직 그리지 않은 네이티브. 그리면(render) MAX 가 노출로 세므로, 카드가 보일 때(onResume) 그린다.
     private var unrendered: Pair<MaxNativeAdView, MaxAd>? = null
@@ -74,18 +72,15 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
         return viewBinding.root
     }
 
-    // 페이저는 넘기기가 멈춘 뒤 지금 보이는 카드만 resume 한다. 네이티브는 이때 그리고,
-    // 카드에 붙은 배너는 그 카드가 보이는 동안만 새로고침한다.
+    // 페이저는 넘기기가 멈춘 뒤 지금 보이는 카드만 resume 한다. 네이티브는 이때 그린다.
     override fun onResume() {
         super.onResume()
         onResumed.set(true)
         renderNativeAd()
-        (ad as? CardAd.Banner)?.view?.startAutoRefresh()
     }
 
     override fun onPause() {
         onResumed.set(false)
-        (ad as? CardAd.Banner)?.view?.stopAutoRefresh()
         super.onPause()
     }
 
@@ -202,13 +197,10 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
         get() = view != null && ad == null && viewBinding.nestedScrollView.isVisible && viewBinding.nestedScrollView.height > 0
 
     // 구절 아래 빈자리에 광고가 들어갈 때만 붙인다. 구절이 길어 자리가 없으면 false 를 돌려 다음 카드로 미룬다.
-    fun showAd(ad: CardAd): Boolean {
+    fun showAd(ad: MaxAd): Boolean {
         if (this.ad != null || viewBinding.nestedScrollView.isNotVisible) return false
 
-        val shown = when (ad) {
-            is CardAd.Native -> showNativeAd(ad.ad)
-            is CardAd.Banner -> showBanner(ad)
-        }
+        val shown = showNativeAd(ad)
 
         if (shown) {
             viewBinding.frameLayoutAd.show()
@@ -281,31 +273,6 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
         viewBinding.frameLayoutAd.hide()
         this.ad?.let { NativeAds.giveBack(it) }
         this.ad = null
-    }
-
-    // 빈자리에 들어가면 배너(320x50)를 제 크기 그대로 가운데에 둔다.
-    private fun showBanner(ad: CardAd.Banner): Boolean {
-        val density = resources.displayMetrics.density
-        val margin = resources.getDimensionPixelSize(R.dimen.margin_16dp)
-        val height = (ad.owner.heightDp * density).toInt()
-
-        if (height + margin > freeHeight()) return false
-
-        val view = ad.owner.take() ?: return false
-
-        (view.parent as? ViewGroup)?.removeView(view)
-        viewBinding.frameLayoutAd.addView(
-            view,
-            FrameLayout.LayoutParams(
-                (ad.owner.widthDp * density).toInt(),
-                height,
-                Gravity.CENTER_HORIZONTAL
-            ).apply { topMargin = margin }
-        )
-        if (isResumed) view.startAutoRefresh()
-        ad.view = view
-
-        return true
     }
 
     override fun onDestroyView() {

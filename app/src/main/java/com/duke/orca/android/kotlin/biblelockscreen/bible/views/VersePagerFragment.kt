@@ -16,7 +16,6 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
 import com.duke.orca.android.kotlin.biblelockscreen.R
-import com.duke.orca.android.kotlin.biblelockscreen.ad.CardBanners
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.*
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.*
@@ -86,7 +85,6 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
     private val limit = 2
 
     private var currentVerse: Verse? = null
-    private var cardBanners: CardBanners? = null
     private var currentPageMargin = 0.0f
 
     private val onPageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
@@ -107,9 +105,6 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
 
         lastPosition = position
 
-        // 화면이 뜰 때 광고 SDK 가 아직 안 켜졌거나 붙인 배너가 있으면 새로 받아 둔다(받는 중이거나 있으면 그냥 지나간다).
-        cardBanners?.load()
-
         if (previous == position) return
 
         if (previous < 0) {
@@ -125,7 +120,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         if (next !in 0 until versePagerAdapter.itemCount) return
 
         val fragment = verseFragmentAt(next) ?: return
-        val ad = NativeAds.takeForSwipe(cardBanners) ?: return
+        val ad = NativeAds.takeForSwipe() ?: return
 
         if (fragment.showAd(ad).not()) {
             NativeAds.putBackForSwipe(ad)
@@ -146,7 +141,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
             return
         }
 
-        val ad = NativeAds.takeForOpen(cardBanners) ?: return
+        val ad = NativeAds.takeForOpen() ?: return
 
         if (fragment.showAd(ad).not()) {
             NativeAds.putBackForOpen(ad)
@@ -245,14 +240,6 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         super.onViewCreated(view, savedInstanceState)
         subscribe()
         bind()
-        cardBanners = CardBanners(requireActivity())
-
-        // 광고를 보여 줄 수 있게 되면 바로 카드 배너를 받아 둔다(처음 값도 여기로 온다).
-        viewLifecycleOwner.lifecycleScope.launch {
-            NativeAds.isAvailable.collect { isAvailable ->
-                if (isAvailable) cardBanners?.load()
-            }
-        }
     }
 
     // 사용자가 고른 배경 사진이 있으면 깔고, 없으면 기기 배경화면이 보이게 비워 둔다.
@@ -283,8 +270,6 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         viewBinding.viewPreviousFake.viewTreeObserver.removeOnDrawListener(onDrawListener)
         viewBinding.viewPager2.unregisterOnPageChangeCallback(onPageChangeCallback)
         viewBinding.viewPager2.adapter = null
-        cardBanners?.destroy()
-        cardBanners = null
         super.onDestroyView()
     }
 

@@ -262,13 +262,6 @@
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <!-- 배너 광고 자리. 광고를 받으면 보인다(ad/BannerAds). -->
-            <FrameLayout
-                android:id="@+id/frame_layout_banner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:visibility="gone" />
-
         </LinearLayout>
 
     </com.google.android.material.bottomappbar.BottomAppBar>

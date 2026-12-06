@@ -28,8 +28,7 @@ import java.util.concurrent.TimeUnit
 
 // 잠금화면 구절 카드에 섞는 네이티브 광고(AppLovin MAX). 하나를 받아 두고, 꺼내 가면 바로 다음 것을 받는다.
 // 잠금화면을 OPEN_INTERVAL 번 열 때마다 첫 카드에, 한 판 안에서는 연 횟수와 상관없이 SWIPE_INTERVAL 장마다 붙인다.
-// 차례인데 네이티브가 비었으면 배너(CardBanners)로 대신 채운다.
-// 새로 설치하고 GRACE_PERIOD 동안과 광고 제거를 산 뒤에는 네이티브·배너 모두 붙이지 않고, 네이티브를 받지도 않는다.
+// 새로 설치하고 GRACE_PERIOD 동안과 광고 제거를 산 뒤에는 네이티브를 붙이지도 받지도 않는다.
 // 쉬는 기간이 끝나면 다음에 잠금화면을 열 때부터 받는다.
 // 받지 못하면 MIN_RETRY_DELAY 부터 두 배씩 늘려 MAX_RETRY_DELAY 까지 기다렸다가 다시 받고, 받으면 처음 간격으로 돌린다.
 object NativeAds {
@@ -250,50 +249,42 @@ object NativeAds {
     }
 
     // 첫 카드에 붙일 차례면 꺼내 준다.
-    fun takeForOpen(cardBanners: CardBanners?): CardAd? {
+    fun takeForOpen(): MaxAd? {
         if (isHeld || opens < OPEN_INTERVAL) return null
 
-        return take(cardBanners)?.also { opens = 0 }
+        return take()?.also { opens = 0 }
     }
 
     // 넘긴 방향의 다음 카드가 SWIPE_INTERVAL 장째면 꺼내 준다.
     // 다음에 넘기면 광고 카드에 닿아 0 이 되도록 -1 로 둔다.
-    fun takeForSwipe(cardBanners: CardBanners?): CardAd? {
+    fun takeForSwipe(): MaxAd? {
         if (isHeld || swipes < SWIPE_INTERVAL.dec()) return null
 
-        return take(cardBanners)?.also { swipes = -1 }
+        return take()?.also { swipes = -1 }
     }
 
-    private fun take(cardBanners: CardBanners?): CardAd? {
-        ready?.let {
-            ready = null
-            load()
-            return CardAd.Native(it)
-        }
+    private fun take(): MaxAd? {
+        val ad = ready ?: return null
 
-        return cardBanners?.takeIf { it.hasReady }?.let { CardAd.Banner(it) }
+        ready = null
+        load()
+
+        return ad
     }
 
     // 카드에 자리가 없어 못 붙였다. 차례를 되돌려 다음 열기(또는 다음 카드)에 다시 쓴다.
-    fun putBackForOpen(ad: CardAd) {
+    fun putBackForOpen(ad: MaxAd) {
         opens = OPEN_INTERVAL
         giveBack(ad)
     }
 
-    fun putBackForSwipe(ad: CardAd) {
+    fun putBackForSwipe(ad: MaxAd) {
         swipes = SWIPE_INTERVAL.dec()
         giveBack(ad)
     }
 
-    fun giveBack(ad: CardAd) {
-        when (ad) {
-            is CardAd.Native -> giveBack(ad.ad)
-            is CardAd.Banner -> ad.view?.let { ad.owner.giveBack(it) }
-        }
-    }
-
     // 카드가 사라질 때 돌려받는다. 그린 광고는 버리고, 못 그린 광고는 다음 차례에 다시 쓴다.
-    private fun giveBack(ad: MaxAd) {
+    fun giveBack(ad: MaxAd) {
         if (rendered.remove(ad) || ready != null || ad.nativeAd?.isExpired == true) {
             loader?.destroy(ad)
         } else {
@@ -304,31 +295,16 @@ object NativeAds {
     }
 }
 
-// 구절 카드에 붙는 광고 하나. 네이티브거나, 네이티브가 비어 대신 붙이는 배너.
-// 배너는 카드가 빈자리를 잰 뒤 꺼낸다(view).
-sealed interface CardAd {
-    class Native(val ad: MaxAd) : CardAd
-    class Banner(val owner: CardBanners) : CardAd {
-        var view: com.applovin.mediation.ads.MaxAdView? = null
-    }
-}
-
 object MaxKeys {
     // 비어 있으면 광고가 나오지 않는다.
     const val SDK_KEY = "3XTFLQIzK5lbOcL7ywk2xy1CHr5OiRO122SgmOPLcWNSzWbvH20hSNTQusm2I90JUNtGgMDTl42ryZwldBf4Pn"
 
-    // 잠금화면 구절 카드 네이티브(Manual). 비어 있으면 네이티브 없이 배너로만 채운다.
+    // 잠금화면 구절 카드 네이티브(Manual). 비어 있으면 구절 카드에 광고를 붙이지 않는다.
     const val NATIVE_AD_UNIT_ID = "31fe96d348e65945"
-
-    // 읽기 화면 아래 배너. 비어 있으면 배너를 붙이지 않는다.
-    const val BANNER_AD_UNIT_ID = "73b0b2287d8e51f0"
 
     // 읽기 화면 장 끝 MREC(300x250). 비어 있으면 장 끝 광고를 붙이지 않는다.
     const val MREC_AD_UNIT_ID = "0011a59e98609c8d"
 
     // 성경 듣기 시간을 더 받는 리워드. 비어 있으면 광고로 시간을 더 받을 수 없다.
     const val REWARDED_AD_UNIT_ID = "d5ac9bdc107fc167"
-
-    // 네이티브가 비었을 때 구절 카드에 대신 붙이는 배너. 따로 없으면 읽기 화면 배너 단위를 같이 쓴다.
-    const val CARD_BANNER_AD_UNIT_ID = BANNER_AD_UNIT_ID
 }

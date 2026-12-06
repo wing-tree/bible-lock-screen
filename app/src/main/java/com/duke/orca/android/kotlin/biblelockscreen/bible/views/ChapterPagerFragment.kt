@@ -12,7 +12,6 @@ import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.*
 import androidx.viewpager2.widget.ViewPager2
 import com.duke.orca.android.kotlin.biblelockscreen.R
-import com.duke.orca.android.kotlin.biblelockscreen.ad.BannerAds
 import com.duke.orca.android.kotlin.biblelockscreen.ad.ChapterMrec
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.*
@@ -31,7 +30,6 @@ import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.Database
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.SubDatabase
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsBottomSheetDialogFragment
-import com.applovin.mediation.ads.MaxAdView
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.TranslationSelectionDialogFragment
 import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import com.duke.orca.android.kotlin.biblelockscreen.listen.BibleReader
@@ -61,8 +59,6 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
     TranslationSelectionDialogFragment.OnClickListener
 {
     override val toolbar: Toolbar by lazy { viewBinding.toolbar }
-
-    private var bannerAdView: MaxAdView? = null
 
     private val activityViewModel by activityViewModels<FragmentContainerViewModel>()
     private val viewModel by viewModels<ChapterPagerViewModel>()
@@ -117,20 +113,10 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         bind()
         observe()
 
-        // 광고를 보여 줄 수 있게 되면 바로 배너를 붙이고, 못 보여 주게 되면(광고 제거를 샀다) 뗀다.
+        // 광고를 못 보여 주게 되면(광고 제거를 샀다) 장 끝 광고를 뗀다.
         viewLifecycleOwner.lifecycleScope.launch {
             NativeAds.isAvailable.collect { isAvailable ->
-                if (isAvailable) {
-                    if (bannerAdView == null) bannerAdView = BannerAds.attach(viewBinding.frameLayoutBanner)
-                } else {
-                    ChapterMrec.destroy()
-                    bannerAdView?.let {
-                        viewBinding.frameLayoutBanner.removeView(it)
-                        it.destroy()
-                    }
-                    bannerAdView = null
-                    viewBinding.frameLayoutBanner.visibility = View.GONE
-                }
+                if (isAvailable.not()) ChapterMrec.destroy()
             }
         }
 
@@ -153,14 +139,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         }
     }
 
-    // 읽기 화면이 가려진 동안엔 아래 배너가 새로고침(새 요청)하지 않게 한다.
-    override fun onResume() {
-        super.onResume()
-        bannerAdView?.startAutoRefresh()
-    }
-
     override fun onPause() {
-        bannerAdView?.stopAutoRefresh()
         viewModel.updateRecentlyRead(currentBook, currentChapter)
         super.onPause()
     }
@@ -258,8 +237,6 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         (activity as? BaseLockScreenActivity)?.setNavigationBarColor(null)
         limitDialog?.dismiss()
         limitDialog = null
-        bannerAdView?.destroy()
-        bannerAdView = null
         ChapterMrec.destroy()
         super.onDestroyView()
     }
