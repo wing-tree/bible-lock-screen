@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.BibleLockScreen" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Bible.Large</item>
         <!-- Primary brand color. -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary_variant</item>
@@ -41,6 +42,7 @@
 
 
     <style name="Theme.FragmentContainerActivity" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Bible.Large</item>
         <!-- Primary brand color. -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary_variant</item>
@@ -120,6 +122,12 @@
 
     <style name="BottomSheet" parent="Widget.MaterialComponents.BottomSheet">
         <item name="shapeAppearanceOverlay">@style/RoundedBottomSheet</item>
+    </style>
+
+    <!-- 창·카드 모서리(dimens.xml 의 corner_large 와 같다). -->
+    <style name="ShapeAppearance.Bible.Large" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/corner_large</item>
     </style>
 
     <style name="RoundedBottomSheet">

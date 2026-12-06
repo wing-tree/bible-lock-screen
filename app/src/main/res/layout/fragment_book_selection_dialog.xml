@@ -1,9 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/rounded_corners"
-    android:backgroundTint="@color/surface">
+    android:background="@drawable/rounded_corners_large"
+    android:backgroundTint="@color/surface"
+    android:orientation="vertical">
+
+    <!-- 책 이름 검색. 치는 대로 목록이 줄어든다(이름·영어 이름·한국어 약어). -->
+    <EditText
+        android:id="@+id/edit_text_search"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/height_40dp"
+        android:layout_marginStart="@dimen/margin_16dp"
+        android:layout_marginTop="@dimen/margin_16dp"
+        android:layout_marginEnd="@dimen/margin_16dp"
+        android:background="@drawable/rounded_corners"
+        android:backgroundTint="@color/divider"
+        android:drawableStart="@drawable/ic_round_search_24"
+        android:drawablePadding="@dimen/padding_8dp"
+        android:drawableTint="@color/medium_emphasis"
+        android:hint="@string/search"
+        android:imeOptions="actionDone|flagNoExtractUi"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingStart="@dimen/padding_8dp"
+        android:paddingEnd="@dimen/padding_8dp"
+        android:textColor="@color/text"
+        android:textColorHint="@color/medium_emphasis"
+        android:textSize="@dimen/text_size_16dp" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -18,4 +44,4 @@
 
     </FrameLayout>
 
-</RelativeLayout>
+</LinearLayout>

@@ -210,7 +210,9 @@
     <dimen name="box_corner_radius_top_end">@dimen/radius_8dp</dimen>
     <dimen name="box_corner_radius_top_start">@dimen/radius_8dp</dimen>
     <dimen name="card_radius">@dimen/radius_8dp</dimen>
+    <!-- 모서리 둥글기는 두 단계: 작은 요소(줄·버튼·드롭다운) 8dp, 창·카드 16dp. -->
     <dimen name="corner_radius">@dimen/radius_8dp</dimen>
+    <dimen name="corner_large">@dimen/radius_16dp</dimen>
 
     <item name="line_spacing_multiplier" format="float" type="dimen">1.15</item>
     <item name="shadow_dx" format="float" type="dimen">1.0</item>

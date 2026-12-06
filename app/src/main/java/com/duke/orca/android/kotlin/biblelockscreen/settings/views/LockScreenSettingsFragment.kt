@@ -75,7 +75,7 @@ class LockScreenSettingsFragment : PreferenceFragment(),
                 AdapterItem.SwitchPreference(
                     drawable = ContextCompat.getDrawable(
                         requireContext(),
-                        R.drawable.ic_unlock_90px
+                        R.drawable.ic_round_lock_open_24
                     ),
                     isChecked = showOnLockScreen,
                     onCheckedChange = { isChecked ->

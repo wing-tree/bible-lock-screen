@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -101,6 +103,30 @@ class BookSelectionDialogFragment : BaseDialogFragment<FragmentBookSelectionDial
 
         bookChoiceAdapter.submitList(list)
 
+        // 치는 대로 맞는 책만 남긴다(구약·신약 머리는 뺀다). 비우면 처음 목록으로 돌아간다.
+        viewBinding.editTextSearch.doAfterTextChanged { text ->
+            val query = BookSearch.normalize(text?.toString() ?: "")
+
+            if (query.isEmpty()) {
+                bookChoiceAdapter.submitList(list)
+            } else {
+                bookChoiceAdapter.submitList(list.filter { it is AdapterItem.Book && BookSearch.matches(it.index, it.text, query) }) {
+                    viewBinding.recyclerView.scrollToPosition(0)
+                }
+            }
+        }
+
+        // 완료를 누르면 맨 위 책을 고른다.
+        viewBinding.editTextSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
+
+            val first = bookChoiceAdapter.currentList.firstOrNull { it is AdapterItem.Book } as? AdapterItem.Book
+                ?: return@setOnEditorActionListener false
+
+            onBookSelectedListener?.onBookSelected(this, first)
+            true
+        }
+
         viewBinding.recyclerView.apply {
             adapter = bookChoiceAdapter
             layoutManager = LinearLayoutManagerWrapper(context)
@@ -156,8 +182,6 @@ class BookSelectionDialogFragment : BaseDialogFragment<FragmentBookSelectionDial
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             holder.bind(getItem(position))
         }
-
-        override fun getItemCount(): Int = list.count()
     }
 
     sealed class AdapterItem {

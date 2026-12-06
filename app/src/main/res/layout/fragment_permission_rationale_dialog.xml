@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools"
-    android:background="@drawable/rounded_corners"
+    android:background="@drawable/rounded_corners_large"
     android:backgroundTint="@color/surface"
     android:clipChildren="false"
     android:clipToPadding="false">

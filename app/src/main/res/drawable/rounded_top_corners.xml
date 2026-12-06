@@ -5,8 +5,8 @@
     <solid android:color="@color/white" />
 
     <corners
-        android:topLeftRadius="@dimen/corner_radius"
-        android:topRightRadius="@dimen/corner_radius" />
+        android:topLeftRadius="@dimen/corner_large"
+        android:topRightRadius="@dimen/corner_large" />
 
     <stroke android:width="0dp"
         android:color="#FF000000"/>

@@ -51,7 +51,7 @@ class PermissionRationaleDialogFragment: BaseDialogFragment<FragmentPermissionRa
         val permissions = buildList {
             add(
                 Permission(
-                    icon = R.drawable.ic_mobile_48px,
+                    icon = R.drawable.ic_round_mobile_24,
                     isRequired = true,
                     permission = Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     permissionName = getString(R.string.appear_on_top),
