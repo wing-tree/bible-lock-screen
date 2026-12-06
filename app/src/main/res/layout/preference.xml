@@ -50,7 +50,7 @@
                 android:gravity="bottom"
                 android:maxLines="1"
                 android:textColor="@color/high_emphasis"
-                android:textSize="@dimen/text_size_14dp"
+                android:textSize="@dimen/text_size_16dp"
                 tools:text="Title" />
 
             <TextView
@@ -61,7 +61,7 @@
                 android:gravity="bottom"
                 android:maxLines="1"
                 android:textColor="@color/medium_emphasis"
-                android:textSize="@dimen/text_size_12dp"
+                android:textSize="@dimen/text_size_14dp"
                 tools:text="Summary" />
         </LinearLayout>
 

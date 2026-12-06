@@ -24,7 +24,8 @@
             app:layout_constraintTop_toTopOf="@+id/text_view_body"
             app:tint="@color/icon"
             tools:ignore="ContentDescription"
-            tools:srcCompat="@drawable/ic_round_settings_24" />
+            tools:srcCompat="@drawable/ic_round_settings_24"
+            android:textSize="@dimen/text_size_16dp" />
 
         <TextView
             android:id="@+id/text_view_body"

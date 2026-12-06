@@ -15,11 +15,11 @@
         android:paddingVertical="@dimen/padding_8dp"
         android:paddingStart="@dimen/padding_16dp"
         android:paddingEnd="@dimen/padding_16dp"
-        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/material_check_box"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        android:textSize="@dimen/text_size_16dp" />
 
     <TextView
         android:id="@+id/text_view_language"
@@ -33,13 +33,13 @@
         android:paddingEnd="@dimen/padding_16dp"
         android:paddingBottom="@dimen/padding_8dp"
         android:textColor="@color/medium_emphasis"
-        android:textSize="@dimen/text_size_12dp"
-        android:textStyle="bold"
+        android:textSize="@dimen/text_size_14dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="gone"/>
+        tools:visibility="gone"
+        android:fontFamily="sans-serif-medium" />
 
     <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/material_check_box"

@@ -16,12 +16,12 @@
         android:gravity="center_vertical"
         android:maxLines="1"
         android:textSize="@dimen/text_size_16dp"
-        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/image_view_sort"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="American King James Version"/>
+        tools:text="American King James Version"
+        android:fontFamily="sans-serif-medium" />
 
     <ImageView
         android:id="@+id/image_view_sort"

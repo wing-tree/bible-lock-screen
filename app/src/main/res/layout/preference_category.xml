@@ -9,5 +9,6 @@
     android:paddingEnd="@dimen/margin_16dp"
     android:paddingStart="@dimen/margin_16dp"
     android:textColor="@color/medium_emphasis"
-    android:textSize="@dimen/text_size_12dp"
-    tools:text="Category" />
+    android:textSize="@dimen/text_size_14dp"
+    tools:text="Category"
+    android:fontFamily="sans-serif-medium" />
