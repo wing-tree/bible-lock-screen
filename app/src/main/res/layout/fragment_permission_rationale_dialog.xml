@@ -23,7 +23,7 @@
             android:layout_marginTop="@dimen/margin_16dp"
             android:layout_marginEnd="@dimen/margin_24dp"
             android:text="@string/request_app_permissions"
-            android:textSize="@dimen/text_size_20sp"
+            android:textSize="@dimen/text_size_20dp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -37,7 +37,7 @@
             android:layout_marginTop="@dimen/margin_16dp"
             android:layout_marginEnd="@dimen/margin_24dp"
             android:text="@string/fragment_permission_rationale_dialog_000"
-            android:textSize="@dimen/text_size_16sp"
+            android:textSize="@dimen/text_size_16dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/text_view_title" />

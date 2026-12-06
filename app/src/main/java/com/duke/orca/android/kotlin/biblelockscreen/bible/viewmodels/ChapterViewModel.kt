@@ -46,11 +46,13 @@ class ChapterViewModel @Inject constructor(
         val size = it[PreferencesKeys.Font.Bible.size] ?: DataStore.Font.DEFAULT_SIZE
         val textAlignment =
             it[PreferencesKeys.Font.Bible.textAlignment] ?: DataStore.Font.TextAlignment.LEFT
+        val lineSpacing = it[PreferencesKeys.Font.Bible.lineSpacing] ?: DataStore.Font.DEFAULT_LINE_SPACING
 
         Font(
             bold = false,
             size = size,
-            textAlignment = textAlignment
+            textAlignment = textAlignment,
+            lineSpacing = lineSpacing
         )
     }.asLiveData(Dispatchers.IO)
 

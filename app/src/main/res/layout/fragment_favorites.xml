@@ -62,7 +62,7 @@
             android:layout_marginTop="@dimen/margin_16dp"
             android:text="@string/no_favorites"
             android:textColor="@color/nothing_found"
-            android:textSize="@dimen/text_size_24sp"
+            android:textSize="@dimen/text_size_24dp"
             android:textStyle="bold"/>
 
     </LinearLayout>

@@ -29,6 +29,7 @@ object PreferencesKeys {
             private const val OBJECT_NAME = "Bible"
             val size = floatPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.size")
             val textAlignment = intPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.textAlignment")
+            val lineSpacing = floatPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.lineSpacing")
         }
     }
 

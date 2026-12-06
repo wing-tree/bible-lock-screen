@@ -21,7 +21,7 @@
             android:paddingStart="@dimen/padding_24dp"
             android:paddingEnd="@dimen/padding_24dp"
             android:text="@string/font"
-            android:textSize="@dimen/text_size_20sp"
+            android:textSize="@dimen/text_size_20dp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -59,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/margin_16dp"
                 android:text="@string/font_size"
-                android:textSize="@dimen/text_size_16sp"
+                android:textSize="@dimen/text_size_16dp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -70,7 +70,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/medium_emphasis"
-                android:textSize="@dimen/text_size_14sp"
+                android:textSize="@dimen/text_size_14dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/text_view_title"
@@ -96,6 +96,62 @@
             app:trackColorActive="@color/secondary"
             app:trackColorInactive="@color/disabled" />
 
+        <!-- 행간: 1.00 ~ 1.25 를 0.05 씩(5칸). 칸을 옮길 때마다 본문에 바로 반영한다. -->
+        <ImageView
+            android:id="@+id/image_view_line_spacing"
+            android:layout_width="@dimen/width_24dp"
+            android:layout_height="@dimen/height_24dp"
+            android:layout_marginStart="@dimen/margin_24dp"
+            android:layout_marginTop="@dimen/margin_24dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/slider"
+            app:srcCompat="@drawable/ic_round_format_line_spacing_24"
+            app:tint="@color/icon"
+            tools:ignore="ContentDescription" />
+
+        <TextView
+            android:id="@+id/text_view_line_spacing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/margin_16dp"
+            android:text="@string/line_spacing"
+            android:textSize="@dimen/text_size_16dp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="@+id/image_view_line_spacing"
+            app:layout_constraintStart_toEndOf="@+id/image_view_line_spacing"
+            app:layout_constraintTop_toTopOf="@+id/image_view_line_spacing" />
+
+        <TextView
+            android:id="@+id/text_view_line_spacing_summary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/margin_8dp"
+            android:textColor="@color/medium_emphasis"
+            android:textSize="@dimen/text_size_14dp"
+            app:layout_constraintBaseline_toBaselineOf="@+id/text_view_line_spacing"
+            app:layout_constraintStart_toEndOf="@+id/text_view_line_spacing"
+            tools:text="1.00" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/slider_line_spacing"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/padding_24dp"
+            android:layout_marginStart="@dimen/padding_24dp"
+            android:layout_marginTop="@dimen/margin_16dp"
+            android:stepSize="0.05"
+            android:valueFrom="1.0"
+            android:valueTo="1.25"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/image_view_line_spacing"
+            app:thumbColor="@color/secondary"
+            app:tickColorActive="@color/white"
+            app:tickColorInactive="@color/medium_emphasis"
+            app:tickVisible="true"
+            app:trackColorActive="@color/secondary"
+            app:trackColorInactive="@color/disabled" />
+
         <ImageView
             android:id="@+id/image_view_text_alignment"
             android:layout_width="@dimen/width_24dp"
@@ -103,7 +159,7 @@
             android:layout_marginStart="@dimen/margin_24dp"
             android:layout_marginTop="@dimen/margin_24dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/slider"
+            app:layout_constraintTop_toBottomOf="@+id/slider_line_spacing"
             app:srcCompat="@drawable/ic_round_format_align_left_24"
             app:tint="@color/icon"
             tools:ignore="ContentDescription" />
@@ -115,7 +171,7 @@
             android:layout_marginStart="@dimen/margin_16dp"
             android:layout_marginEnd="@dimen/margin_24dp"
             android:text="@string/text_alignment"
-            android:textSize="@dimen/text_size_16sp"
+            android:textSize="@dimen/text_size_16dp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@+id/image_view_text_alignment"
             app:layout_constraintEnd_toEndOf="parent"

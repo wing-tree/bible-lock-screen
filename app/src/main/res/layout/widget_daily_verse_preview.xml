@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:text="@string/verse_order_daily"
         android:textColor="@color/sub_text"
-        android:textSize="@dimen/text_size_12sp" />
+        android:textSize="@dimen/text_size_12dp" />
 
     <TextView
         android:id="@+id/text_view_word"
@@ -24,7 +24,7 @@
         android:ellipsize="end"
         android:fontFamily="serif"
         android:textColor="@color/text"
-        android:textSize="@dimen/text_size_16sp"
+        android:textSize="@dimen/text_size_16dp"
         android:text="@string/widget_preview_word" />
 
     <LinearLayout
@@ -41,7 +41,7 @@
             android:layout_weight="1"
             android:fontFamily="serif"
             android:textColor="@color/sub_text"
-            android:textSize="@dimen/text_size_14sp"
+            android:textSize="@dimen/text_size_14dp"
             android:text="@string/widget_preview_reference" />
 
         <ImageView

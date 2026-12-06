@@ -53,6 +53,7 @@
     <string name="show_on_lock_screen">Afficher sur l\'écran de verrouillage</string>
     <string name="swipe_on_touch">Balayer au toucher</string>
     <string name="text_alignment">Alignement du texte</string>
+    <string name="line_spacing">Interligne</string>
     <string name="translations">Traductions</string>
     <string name="unlock_with_back_button">Déverrouiller avec le bouton Retour</string>
     <string name="verse_order">Ordre des versets</string>

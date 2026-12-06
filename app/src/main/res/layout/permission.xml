@@ -30,7 +30,7 @@
         android:layout_marginEnd="@dimen/margin_16dp"
         android:gravity="center_vertical"
         android:textColor="@color/high_emphasis"
-        android:textSize="@dimen/text_size_16sp"
+        android:textSize="@dimen/text_size_16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/image_view_icon"

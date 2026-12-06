@@ -47,7 +47,7 @@
             android:layout_marginEnd="@dimen/margin_12dp"
             android:layout_marginStart="@dimen/margin_12dp"
             android:textColor="@color/medium_emphasis"
-            android:textSize="@dimen/text_size_14sp"
+            android:textSize="@dimen/text_size_14dp"
             android:textStyle="bold"
             tools:text="999"/>
 

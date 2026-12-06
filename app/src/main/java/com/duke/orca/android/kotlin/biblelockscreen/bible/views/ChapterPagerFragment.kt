@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.*
 import androidx.viewpager2.widget.ViewPager2
@@ -521,25 +520,6 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
                 FontSettingsBottomSheetDialogFragment().also {
                     it.show(childFragmentManager, it.tag)
                 }
-            }
-        }
-
-        val isDarkMode = DataStore.Display.isDarkMode(requireContext())
-
-        if (isDarkMode) {
-            viewBinding.imageViewDarkMode.setImageResource(R.drawable.ic_round_light_mode_24)
-        } else {
-            viewBinding.imageViewDarkMode.setImageResource(R.drawable.ic_round_dark_mode_24)
-        }
-
-        viewBinding.imageViewDarkMode.setOnClickListener {
-            // 누르면 시스템 설정 따르기를 멈추고 지금과 반대로 정한다.
-            val nightMode = if (isDarkMode) AppCompatDelegate.MODE_NIGHT_NO else AppCompatDelegate.MODE_NIGHT_YES
-
-            viewModel.updateRecentlyRead(currentBook, currentChapter)
-
-            delayOnLifecycle(Duration.Delay.RECREATE) {
-                DataStore.Display.putNightMode(requireContext(), nightMode)
             }
         }
     }

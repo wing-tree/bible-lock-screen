@@ -127,6 +127,12 @@ object DataStore {
     object Font {
         const val DEFAULT_SIZE = 16.0f
 
+        // 읽기 화면 본문 행간(줄 높이 배수). 글꼴 시트에서 MIN~MAX 를 STEP 씩 고른다.
+        const val DEFAULT_LINE_SPACING = 1.0f
+        const val MIN_LINE_SPACING = 1.0f
+        const val MAX_LINE_SPACING = 1.25f
+        const val LINE_SPACING_STEP = 0.05f
+
         object TextAlignment {
             const val CENTER = Gravity.CENTER
             const val LEFT = Gravity.LEFT
@@ -152,6 +158,11 @@ object DataStore {
         object Bible {
             fun getSize(context: Context) = getFloat(context, PreferencesKeys.Font.Bible.size, DEFAULT_SIZE)
             fun getTextAlignment(context: Context) = getInt(context, PreferencesKeys.Font.Bible.textAlignment, TextAlignment.LEFT)
+            fun getLineSpacing(context: Context) = getFloat(context, PreferencesKeys.Font.Bible.lineSpacing, DEFAULT_LINE_SPACING)
+
+            suspend fun putLineSpacing(context: Context, value: Float) {
+                putFloat(context, PreferencesKeys.Font.Bible.lineSpacing, value)
+            }
 
             suspend fun putSize(context: Context, value: Float) {
                 putFloat(context, PreferencesKeys.Font.Bible.size, value)

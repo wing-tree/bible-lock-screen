@@ -16,6 +16,12 @@ class FontSettingsBottomSheetDialogViewModel(application: Application)
         }
     }
 
+    fun putLineSpacing(lineSpacing: Float) {
+        viewModelScope.launch(Dispatchers.IO) {
+            DataStore.Font.Bible.putLineSpacing(getApplication(), lineSpacing)
+        }
+    }
+
     fun putTextAlignment(textAlignment: Int) = runBlocking {
         DataStore.Font.Bible.putTextAlignment(getApplication(), textAlignment)
     }

@@ -53,6 +53,7 @@
     <string name="show_on_lock_screen">Auf dem Sperrbildschirm anzeigen</string>
     <string name="swipe_on_touch">Wischen beim Berühren</string>
     <string name="text_alignment">Textausrichtung</string>
+    <string name="line_spacing">Zeilenabstand</string>
     <string name="translations">Übersetzungen</string>
     <string name="unlock_with_back_button">Mit der Zurück-Taste entsperren</string>
     <string name="verse_order">Versreihenfolge</string>

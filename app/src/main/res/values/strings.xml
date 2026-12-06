@@ -53,6 +53,7 @@
     <string name="show_on_lock_screen">Show on lock screen</string>
     <string name="swipe_on_touch">Swipe on touch</string>
     <string name="text_alignment">Text alignment</string>
+    <string name="line_spacing">Line spacing</string>
     <string name="translations">Translations</string>
     <string name="unlock_with_back_button">Unlock with back button</string>
     <string name="verse_order">Verse order</string>

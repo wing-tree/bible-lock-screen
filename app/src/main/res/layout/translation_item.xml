@@ -33,7 +33,7 @@
         android:paddingEnd="@dimen/padding_16dp"
         android:paddingBottom="@dimen/padding_8dp"
         android:textColor="@color/medium_emphasis"
-        android:textSize="@dimen/text_size_12sp"
+        android:textSize="@dimen/text_size_12dp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

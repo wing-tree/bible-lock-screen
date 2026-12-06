@@ -85,7 +85,6 @@
                         android:shadowRadius="@dimen/shadow_radius"
                         android:textColor="@color/white"
                         android:textSize="40dp"
-                        tools:ignore="SpUsage"
                         tools:text="12시 00분" />
 
                     <TextClock
@@ -103,7 +102,6 @@
                         android:shadowRadius="@dimen/shadow_radius"
                         android:textColor="@color/white"
                         android:textSize="32dp"
-                        tools:ignore="SpUsage"
                         tools:text="Fri, January 1" />
                 </LinearLayout>
 
@@ -220,7 +218,7 @@
                             android:inputType="none"
                             android:maxLines="1"
                             android:textColor="@color/white"
-                            android:textSize="@dimen/text_size_14sp"
+                            android:textSize="@dimen/text_size_14dp"
                             android:textStyle="bold"
                             tools:text="데살로니가후서" />
 

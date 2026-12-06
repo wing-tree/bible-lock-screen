@@ -144,12 +144,14 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
 
                     with(viewBinding) {
                         currentFont?.let {
-                            textViewVerse.setTextSize(TypedValue.COMPLEX_UNIT_SP, it.size)
-                            textViewWord.setTextSize(TypedValue.COMPLEX_UNIT_SP, it.size)
+                            textViewVerse.setTextSize(TypedValue.COMPLEX_UNIT_DIP, it.size)
+                            textViewWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, it.size)
                             textViewWord.gravity = it.textAlignment
+                            textViewWord.setLineSpacing(0f, it.lineSpacing)
 
-                            textViewSubWord.setTextSize(TypedValue.COMPLEX_UNIT_SP, it.size)
+                            textViewSubWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, it.size)
                             textViewSubWord.gravity = it.textAlignment
+                            textViewSubWord.setLineSpacing(0f, it.lineSpacing)
                         }
 
                         textViewVerse.text = verse

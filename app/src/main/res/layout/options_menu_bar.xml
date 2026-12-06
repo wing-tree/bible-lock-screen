@@ -25,7 +25,7 @@
             android:layout_centerVertical="true"
             android:layout_marginStart="@dimen/margin_16dp"
             android:fontFamily="@font/font_family_nanum_myeongjo"
-            android:textSize="@dimen/text_size_16sp"
+            android:textSize="@dimen/text_size_16dp"
             android:textStyle="bold"
             tools:text="150" />
 

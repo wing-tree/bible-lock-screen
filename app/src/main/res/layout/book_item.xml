@@ -8,6 +8,6 @@
     android:paddingEnd="@dimen/padding_24dp"
     android:paddingStart="@dimen/padding_24dp"
     android:paddingTop="@dimen/padding_8dp"
-    android:textSize="@dimen/text_size_14sp"
+    android:textSize="@dimen/text_size_14dp"
     android:textStyle="bold"
     tools:text="마태복음" />
