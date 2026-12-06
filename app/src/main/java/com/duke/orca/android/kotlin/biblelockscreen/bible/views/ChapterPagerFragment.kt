@@ -149,7 +149,9 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
                 if (recentlyRead.book < 1 || recentlyRead.chapter < 1) {
                     setup(1, 1, 1)
                 } else {
-                    setup(recentlyRead.book, recentlyRead.chapter, 1)
+                    // 절은 넘기지 않는다. 장마다 보던 자리(Position, ChapterFragment.onPause 에서 저장)를 그대로 되살린다.
+                    // 1절을 넘기면 그 자리를 0 으로 덮어써 늘 장 첫머리로 열렸다.
+                    setup(recentlyRead.book, recentlyRead.chapter)
                 }
             }
         }
