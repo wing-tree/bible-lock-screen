@@ -46,6 +46,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.listen.ReadingService
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.Database
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.SubDatabase
 import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlanFragment
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlans
 import com.duke.orca.android.kotlin.biblelockscreen.review.Review
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsBottomSheetDialogFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsFragment
@@ -453,6 +454,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
 
                 // 이미 성경 화면이다.
                 navigationView.menu.removeItem(R.id.item_bible)
+                navigationView.menu.findItem(R.id.item_reading_plan)?.isVisible = ReadingPlans.ENABLED
                 navigationView.setNavigationItemSelectedListener { item ->
                     // 위에 화면을 띄우므로 애니메이션 없이 바로 닫는다.
                     drawerLayout.closeDrawer(GravityCompat.START, false)

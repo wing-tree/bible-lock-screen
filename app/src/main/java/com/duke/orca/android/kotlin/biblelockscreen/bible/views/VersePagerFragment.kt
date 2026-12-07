@@ -268,7 +268,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         val next = chapters.firstOrNull { it !in read }
 
         with(viewBinding.textViewReadingPlan) {
-            if (next == null) {
+            if (ReadingPlans.ENABLED.not() || next == null) {
                 visibility = View.GONE
                 return
             }
@@ -339,6 +339,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         unlockController.init()
 
         viewBinding.navigationView.setNavigationItemSelectedListener(this)
+        viewBinding.navigationView.menu.findItem(R.id.item_reading_plan)?.isVisible = ReadingPlans.ENABLED
 
         viewBinding.imageViewBible.setOnClickListener {
             launchFragmentContainerActivity(ChapterPagerFragment::class.java.simpleName)

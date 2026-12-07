@@ -149,7 +149,7 @@ class ChapterFragment : ViewStubFragment(),
                     val context = context ?: return@collect
 
                     planFooterAdapter.update(
-                        ReadingPlans.isInPlan(context, book, chapter),
+                        ReadingPlans.ENABLED && ReadingPlans.isInPlan(context, book, chapter),
                         ReadingPlans.isRead(context, book, chapter)
                     )
                 }

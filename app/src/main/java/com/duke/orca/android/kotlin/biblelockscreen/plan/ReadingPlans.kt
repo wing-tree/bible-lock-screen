@@ -9,6 +9,10 @@ import java.time.LocalDate
 
 // 읽기 계획 진행을 저장하고 읽는다. 바뀔 때마다 version 을 올려 열린 화면이 다시 그린다.
 object ReadingPlans {
+    // 읽기 계획을 앱에 보일지. 다듬는 동안 꺼 둔다(서랍 메뉴·잠금화면 오늘의 읽기·장 끝 읽음 표시가 모두 숨는다).
+    // 코드와 저장된 기록은 그대로라 켜면 다시 나온다.
+    const val ENABLED = false
+
     private val _version = MutableStateFlow(0)
     val version: StateFlow<Int> = _version.asStateFlow()
 
