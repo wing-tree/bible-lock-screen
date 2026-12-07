@@ -1,0 +1,8 @@
+- Added Bibles in 9 languages (Japanese, Chinese, Spanish, Portuguese, Russian, Italian, Vietnamese, Dutch, Arabic)
+- The app icon now opens the Bible reader; the menu is behind the top-left button
+- Pick a photo for the lock screen background
+- Search books in the book picker
+- Adjust line spacing in font settings
+- The reader reopens where you left off in each chapter
+- Refreshed icons and screens
+- Stability improvements

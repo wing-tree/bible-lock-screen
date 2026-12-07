@@ -1,0 +1,8 @@
+- 9 neue Bibelsprachen: Japanisch, Chinesisch, Spanisch, Portugiesisch, Russisch, Italienisch, Vietnamesisch, Niederländisch, Arabisch
+- Das App-Symbol öffnet direkt die Bibel; das Menü ist oben links
+- Wähle ein Foto als Sperrbildschirm-Hintergrund
+- Bücher in der Buchauswahl suchen
+- Zeilenabstand in den Schrifteinstellungen anpassen
+- Beim erneuten Öffnen geht es dort weiter, wo du im Kapitel aufgehört hast
+- Überarbeitete Symbole und Bildschirme
+- Stabilitätsverbesserungen

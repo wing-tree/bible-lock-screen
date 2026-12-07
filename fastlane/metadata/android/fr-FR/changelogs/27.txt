@@ -1,0 +1,8 @@
+- Bibles en 9 nouvelles langues (japonais, chinois, espagnol, portugais, russe, italien, vietnamien, néerlandais, arabe)
+- L'icône de l'app ouvre directement la Bible ; le menu est en haut à gauche
+- Choisissez une photo pour le fond de l'écran de verrouillage
+- Recherchez un livre dans le sélecteur
+- Réglez l'interligne dans les paramètres de police
+- La lecture reprend là où vous vous étiez arrêté dans chaque chapitre
+- Icônes et écrans rafraîchis
+- Améliorations de la stabilité
