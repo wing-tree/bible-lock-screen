@@ -9,6 +9,7 @@ The Bible in You shows a Bible verse on your lock screen, so the moments you pic
   - Favorites only: cycle through the verses you saved
   - Random: a new verse from anywhere in the Bible each time
 • Jump to any book, chapter and verse right from the lock screen.
+• Pick your own photo as the lock screen background.
 • Turn the lock screen on or off at any time.
 
 ■ Home screen widget and daily reminder
@@ -16,8 +17,10 @@ The Bible in You shows a Bible verse on your lock screen, so the moments you pic
 • Get the verse of the day as a notification at the time you choose
 
 ■ Read the Bible
-• 7 translations including the King James Version (KJV), American Standard Version (ASV), Louis Segond and Luther
-• Parallel Bible: read two translations side by side
+• The app icon opens the Bible right where you left off
+• 16 translations in 13 languages: KJV, ASV, Reina-Valera, Almeida, Louis Segond, Luther, Russian Synodal, Japanese, Chinese Union Version, Arabic Van Dyck and more
+• Parallel Bible: read two translations side by side, great for studying the Bible in another language
+• Find any book fast with book search
 • Highlight in six colors and save favorites, kept even when you switch translations
 • Works offline: the whole Bible is on your phone, no internet needed
 
@@ -31,10 +34,10 @@ The Bible in You shows a Bible verse on your lock screen, so the moments you pic
 
 ■ Comfortable reading
 • Dark mode (follow the system or choose your own)
-• Adjustable font size and text alignment
+• Adjustable font size, line spacing and text alignment
 
 ■ Translations
-King James Version (KJV), American King James Version (AKJV), American Standard Version (ASV), Updated King James Version (UKJV), Korean Revised Version, Louis Segond 1910 (French), Luther 1912 (German)
+King James Version (KJV), American King James Version (AKJV), American Standard Version (ASV), Updated King James Version (UKJV), Korean Revised Version, Louis Segond 1910 (French), Luther 1912 (German), Reina-Valera 1909 (Spanish), Almeida Revista e Corrigida 1911 (Portuguese), Russian Synodal (Russian), Riveduta (Italian), Statenvertaling (Dutch), Kinh Thánh 1934 (Vietnamese), Kougo-yaku (Japanese), Chinese Union Version 1919 (Chinese), Van Dyck (Arabic)
 
 ■ Permission
 • Display over other apps: needed to show verses on the lock screen.

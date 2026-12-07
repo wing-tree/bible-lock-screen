@@ -9,6 +9,7 @@ The Bible in You affiche un verset de la Bible sur votre écran de verrouillage.
   - Favoris : seulement les versets que vous avez enregistrés
   - Aléatoire : un nouveau verset de toute la Bible à chaque fois
 • Allez à n'importe quel livre, chapitre et verset depuis l'écran de verrouillage.
+• Choisissez votre propre photo en fond d'écran de verrouillage.
 • Activez ou désactivez l'écran de verrouillage à tout moment.
 
 ■ Widget et rappel quotidien
@@ -17,7 +18,10 @@ The Bible in You affiche un verset de la Bible sur votre écran de verrouillage.
 
 ■ Lire la Bible
 • Bible Louis Segond 1910 en français
+• L'icône de l'app ouvre la Bible là où vous vous étiez arrêté
+• 16 traductions en 13 langues, dont King James, Luther, Reina-Valera, Almeida et Riveduta
 • Bible parallèle : deux traductions côte à côte (Louis Segond et King James, par exemple)
+• Trouvez un livre rapidement grâce à la recherche
 • Surlignez en six couleurs et ajoutez vos versets préférés aux favoris, conservés même en changeant de traduction
 • Hors ligne : toute la Bible est sur votre téléphone, sans connexion
 
@@ -31,10 +35,10 @@ The Bible in You affiche un verset de la Bible sur votre écran de verrouillage.
 
 ■ Lecture confortable
 • Mode sombre (selon le système ou à votre choix)
-• Taille du texte et alignement réglables
+• Taille du texte, interligne et alignement réglables
 
 ■ Traductions
-Louis Segond 1910, Luther 1912 (allemand), King James Version, American King James Version, American Standard Version, Updated King James Version, version coréenne révisée
+Louis Segond 1910, Luther 1912 (allemand), King James Version, American King James Version, American Standard Version, Updated King James Version, Reina-Valera 1909 (espagnol), Almeida 1911 (portugais), Riveduta (italien), Statenvertaling (néerlandais), Synodale (russe), Kinh Thánh 1934 (vietnamien), Kougo-yaku (japonais), Chinese Union Version 1919 (chinois), Van Dyck (arabe), version coréenne révisée
 
 ■ Autorisation
 • Superposition aux autres applications : nécessaire pour afficher les versets sur l'écran de verrouillage.
