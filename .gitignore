@@ -35,3 +35,6 @@ fastlane/README.md
 
 # TTS 목소리 비교용 샘플(로컬 전용)
 /tts-samples/
+
+# 번역본 DB 를 만들 때 받는 원문(tools/bibles/build.py)
+/tools/bibles/src/

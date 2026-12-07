@@ -7,10 +7,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
+import com.applovin.mediation.MaxAd
+import com.applovin.mediation.nativeAds.MaxNativeAdView
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.Application
@@ -25,13 +28,13 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.copyToClipboard
 import com.duke.orca.android.kotlin.biblelockscreen.bible.hyphenated
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Font
+import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Translation
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.entries.Verse
 import com.duke.orca.android.kotlin.biblelockscreen.bible.share
 import com.duke.orca.android.kotlin.biblelockscreen.bible.shareAsImage
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.VerseViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentVerseBinding
-import com.applovin.mediation.MaxAd
-import com.applovin.mediation.nativeAds.MaxNativeAdView
+import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.like.LikeButton
 import com.like.OnLikeListener
 import dagger.hilt.android.AndroidEntryPoint
@@ -84,10 +87,15 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
         super.onPause()
     }
 
+    // 앱 글꼴로 다 그리지 못하는 언어는 시스템 세리프로 그린다(Translation.usesBundledFont).
+    private fun typeface(textView: TextView, fileName: String): Typeface =
+        Translation.bodyTypeface(fileName) ?: textView.typeface
+
     private fun observe(binding: FragmentVerseBinding) {
         viewModel.triple.observe(viewLifecycleOwner) { triple ->
             triple?.let { (verse, subVerse, font) ->
-                val typeface = binding.textViewWord.typeface
+                val typeface = typeface(binding.textViewWord, DataStore.Translation.getFileName(requireContext()))
+                val subTypeface = typeface(binding.textViewSubWord, DataStore.Translation.getSubFileName(requireContext()))
 
                 with(font) {
                     currentFont?.let {
@@ -103,7 +111,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
 
                     binding.textViewSubWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size)
                     binding.textViewSubWord.typeface =
-                        Typeface.create(typeface, if (bold) Typeface.BOLD else Typeface.NORMAL)
+                        Typeface.create(subTypeface, if (bold) Typeface.BOLD else Typeface.NORMAL)
                     binding.textViewSubWord.gravity = textAlignment
 
                     with(
@@ -144,7 +152,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
     }
 
     private fun bind(binding: FragmentVerseBinding, verse: Verse, subVerse: Verse?) {
-        binding.textViewWord.text = verse.word.hyphenated()
+        binding.textViewWord.text = verse.word.hyphenated(Translation.bodyTypeface(DataStore.Translation.getFileName(requireContext())) == null)
         binding.textViewBook.text = viewModel.bible.name(verse.book)
         binding.textViewChapter.text = "${verse.chapter}"
         binding.textViewVerse.text = "${verse.verse}"
@@ -153,7 +161,7 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
             binding.textViewSubWord.show()
             binding.linearLayoutSub.show()
 
-            binding.textViewSubWord.text = it.word.hyphenated()
+            binding.textViewSubWord.text = it.word.hyphenated(Translation.bodyTypeface(DataStore.Translation.getSubFileName(requireContext())) == null)
             binding.textViewSubBook.text = viewModel.subBible?.name(it.book) ?: BLANK
             binding.textViewSubChapter.text = "${it.chapter}"
             binding.textViewSubVerse.text = "${it.verse}"

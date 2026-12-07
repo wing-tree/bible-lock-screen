@@ -26,50 +26,27 @@ class TranslationSelectionDialogViewModel(application: Application) : AndroidVie
     val currentSubFileName = DataStore.Translation.getSubFileName(application)
 
     init {
+        // 언어별로 묶여 보인다(TranslationAdapter). 언어 묶음은 처음 나온 차례대로.
         val items = listOf(
-            with(Translation.FileName.AMERICAN_KING_JAMES_VERSION) {
-                Translation.createFromFileName(
-                    this,
-                    `is`(currentFileName) or `is`(currentSubFileName)
-                )
-            },
-            with(Translation.FileName.AMERICAN_STANDARD_VERSION) {
-                Translation.createFromFileName(
-                    this,
-                    `is`(currentFileName) or `is`(currentSubFileName)
-                )
-            },
-            with(Translation.FileName.KING_JAMES_VERSION) {
-                Translation.createFromFileName(
-                    this,
-                    `is`(currentFileName) or `is`(currentSubFileName)
-                )
-            },
-            with(Translation.FileName.UPDATED_KING_JAMES_VERSION) {
-                Translation.createFromFileName(
-                    this,
-                    `is`(currentFileName) or `is`(currentSubFileName)
-                )
-            },
-            with(Translation.FileName.KOREAN_REVISED_VERSION) {
-                Translation.createFromFileName(
-                    this,
-                    `is`(currentFileName) or `is`(currentSubFileName)
-                )
-            },
-            with(Translation.FileName.LOUIS_SEGOND) {
-                Translation.createFromFileName(
-                    this,
-                    `is`(currentFileName) or `is`(currentSubFileName)
-                )
-            },
-            with(Translation.FileName.LUTHER_BIBLE) {
-                Translation.createFromFileName(
-                    this,
-                    `is`(currentFileName) or `is`(currentSubFileName)
-                )
-            }
-        )
+            Translation.FileName.AMERICAN_KING_JAMES_VERSION,
+            Translation.FileName.AMERICAN_STANDARD_VERSION,
+            Translation.FileName.KING_JAMES_VERSION,
+            Translation.FileName.UPDATED_KING_JAMES_VERSION,
+            Translation.FileName.KOREAN_REVISED_VERSION,
+            Translation.FileName.LOUIS_SEGOND,
+            Translation.FileName.LUTHER_BIBLE,
+            Translation.FileName.REINA_VALERA,
+            Translation.FileName.ALMEIDA,
+            Translation.FileName.RIVEDUTA,
+            Translation.FileName.STATENVERTALING,
+            Translation.FileName.RUSSIAN_SYNODAL,
+            Translation.FileName.JAPANESE_KOUGO,
+            Translation.FileName.CHINESE_UNION_VERSION,
+            Translation.FileName.VIETNAMESE_CADMAN,
+            Translation.FileName.ARABIC_VAN_DYCK
+        ).map {
+            Translation.createFromFileName(it, it == currentFileName || it == currentSubFileName)
+        }
 
         val selectedItems = mutableListOf<Translation.Model>()
 

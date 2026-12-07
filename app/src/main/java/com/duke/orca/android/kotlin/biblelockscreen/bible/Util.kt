@@ -45,5 +45,6 @@ fun share(context: Context, bible: Bible, content: Content) {
 }
 
 // 나눔명조의 '-'(U+002D)는 줄표처럼 길어서, 화면에는 같은 폰트의 하이픈 글자(U+2010)로 바꿔 그린다.
+// 시스템 글꼴로 그리는 번역본(Translation.bodyTypeface)은 U+2010 이 없어 넓은 대체 글자가 나오므로 그대로 둔다.
 // 복사·공유 글은 원문 그대로 둔다.
-fun String.hyphenated() = replace('-', '\u2010')
+fun String.hyphenated(bundledFont: Boolean = true) = if (bundledFont) replace('-', '\u2010') else this

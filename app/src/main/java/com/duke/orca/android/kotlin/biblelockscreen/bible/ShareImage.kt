@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
+import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -15,7 +16,9 @@ import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
+import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Translation
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.entries.Bible
+import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import java.io.File
 
 // 구절을 앱 아이콘과 같은 남색 카드 이미지로 만들어 공유한다.
@@ -56,8 +59,11 @@ fun shareAsImage(context: Context, bible: Bible, content: Content) {
 private fun drawVerse(context: Context, bible: Bible, content: Content): Bitmap {
     val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
-    val typeface = ResourcesCompat.getFont(context, R.font.nanum_myeongjo_regular)
-    val boldTypeface = ResourcesCompat.getFont(context, R.font.nanum_myeongjo_bold)
+    // 앱 글꼴로 다 그리지 못하는 번역본은 시스템 세리프로 그린다.
+    val bodyTypeface = Translation.bodyTypeface(DataStore.Translation.getFileName(context))
+    val typeface = bodyTypeface ?: ResourcesCompat.getFont(context, R.font.nanum_myeongjo_regular)
+    val boldTypeface = bodyTypeface?.let { Typeface.create(it, Typeface.BOLD) }
+        ?: ResourcesCompat.getFont(context, R.font.nanum_myeongjo_bold)
 
     Paint().apply {
         shader = LinearGradient(0f, 0f, 0f, HEIGHT.toFloat(), TOP_COLOR, BOTTOM_COLOR, Shader.TileMode.CLAMP)
@@ -78,7 +84,7 @@ private fun drawVerse(context: Context, bible: Bible, content: Content): Bitmap 
 
     while (true) {
         textPaint.textSize = textSize
-        layout = staticLayout(content.word.hyphenated(), textPaint, textWidth, 1.5f)
+        layout = staticLayout(content.word.hyphenated(bodyTypeface == null), textPaint, textWidth, 1.5f)
 
         if (layout.height <= maxTextHeight || textSize <= MIN_TEXT_SIZE) break
 

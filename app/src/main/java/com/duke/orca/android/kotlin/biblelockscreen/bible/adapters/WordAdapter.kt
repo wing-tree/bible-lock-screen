@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.drawable.LayerDrawable
 import android.os.Parcelable
 import android.util.TypedValue
-import kotlin.math.roundToInt
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -29,10 +28,13 @@ import com.duke.orca.android.kotlin.biblelockscreen.application.constants.Durati
 import com.duke.orca.android.kotlin.biblelockscreen.bible.hyphenated
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Font
+import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Translation
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.OptionsMenuBarBinding
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.WordItemBinding
+import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.like.LikeButton
 import com.like.OnLikeListener
+import kotlin.math.roundToInt
 import kotlinx.parcelize.Parcelize
 
 class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordAdapter.ViewHolder>(DiffCallback()) {
@@ -44,6 +46,10 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
 
     @ColorInt
     private fun shown(@ColorInt color: Int) = if (isNight && color.isZero().not()) ColorUtils.setAlphaComponent(color, NIGHT_HIGHLIGHT_ALPHA) else color
+
+    // 앱 글꼴로 다 그리지 못하는 언어(일·중·러·베트남·아랍 등)는 글자마다 글꼴이 섞이지 않게 시스템 세리프로 그린다.
+    private val wordTypeface = Translation.bodyTypeface(DataStore.Translation.getFileName(context))
+    private val subWordTypeface = Translation.bodyTypeface(DataStore.Translation.getSubFileName(context))
 
     private var currentFocus: Int = -1
 
@@ -162,6 +168,9 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
                             textViewSubWord.setLineSpacing(0f, it.lineSpacing)
                         }
 
+                        wordTypeface?.let { textViewWord.typeface = it }
+                        subWordTypeface?.let { textViewSubWord.typeface = it }
+
                         textViewVerse.text = verse
 
                         // 절 번호 칸을 그 장의 가장 긴 번호 폭으로 맞춰(오른쪽 정렬), 10절·100절부터 본문 시작이 밀리지 않게 한다.
@@ -225,8 +234,8 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
         // 글자 바탕색을 칠한다. 색이 바뀌었으면 페이드할 함수를 돌려준다.
         private fun WordItemBinding.bindHighlight(item: AdapterItem.Word, @ColorInt from: Int): ((Float) -> Unit)? {
             val to = item.highlightColor
-            val word = item.word.hyphenated()
-            val subWord = item.subWord?.hyphenated()
+            val word = item.word.hyphenated(wordTypeface == null)
+            val subWord = item.subWord?.hyphenated(subWordTypeface == null)
 
             if (from == to) {
                 textViewWord.setHighlight(shown(to), word)

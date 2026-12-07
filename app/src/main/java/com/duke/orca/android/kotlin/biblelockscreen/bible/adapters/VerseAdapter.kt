@@ -12,9 +12,11 @@ import com.duke.orca.android.kotlin.biblelockscreen.application.constants.BLANK
 import com.duke.orca.android.kotlin.biblelockscreen.application.setTextWithSearchWord
 import com.duke.orca.android.kotlin.biblelockscreen.bible.hyphenated
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
+import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Translation
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.entries.Bible
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.BookItemBinding
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.VerseItemBinding
+import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.like.LikeButton
 import com.like.OnLikeListener
 
@@ -83,12 +85,18 @@ class VerseAdapter(
                         viewBinding.textViewChapter.text = "${item.chapter}"
                         viewBinding.textViewVerse.text = "${item.verse}"
 
+                        // 앱 글꼴로 다 그리지 못하는 번역본은 시스템 세리프로 그린다.
+                        val typeface = Translation.bodyTypeface(DataStore.Translation.getFileName(viewBinding.root.context))
+                        val bundledFont = typeface == null
+
+                        typeface?.let { viewBinding.textViewWord.typeface = it }
+
                         if (searchWord.isBlank()) {
-                            viewBinding.textViewWord.text = item.word.hyphenated()
+                            viewBinding.textViewWord.text = item.word.hyphenated(bundledFont)
                         } else {
                             viewBinding.textViewWord.setTextWithSearchWord(
-                                item.word.hyphenated(),
-                                searchWord.hyphenated(),
+                                item.word.hyphenated(bundledFont),
+                                searchWord.hyphenated(bundledFont),
                                 color
                             )
                         }
