@@ -29,6 +29,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.hyphenated
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Font
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Translation
+import com.duke.orca.android.kotlin.biblelockscreen.bible.useTranslationFont
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.OptionsMenuBarBinding
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.WordItemBinding
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
@@ -48,8 +49,8 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
     private fun shown(@ColorInt color: Int) = if (isNight && color.isZero().not()) ColorUtils.setAlphaComponent(color, NIGHT_HIGHLIGHT_ALPHA) else color
 
     // 앱 글꼴로 다 그리지 못하는 언어(일·중·러·베트남·아랍 등)는 글자마다 글꼴이 섞이지 않게 시스템 세리프로 그린다.
-    private val wordTypeface = Translation.bodyTypeface(DataStore.Translation.getFileName(context))
-    private val subWordTypeface = Translation.bodyTypeface(DataStore.Translation.getSubFileName(context))
+    private val fileName = DataStore.Translation.getFileName(context)
+    private val subFileName = DataStore.Translation.getSubFileName(context)
 
     private var currentFocus: Int = -1
 
@@ -168,8 +169,8 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
                             textViewSubWord.setLineSpacing(0f, it.lineSpacing)
                         }
 
-                        wordTypeface?.let { textViewWord.typeface = it }
-                        subWordTypeface?.let { textViewSubWord.typeface = it }
+                        textViewWord.useTranslationFont(fileName)
+                        textViewSubWord.useTranslationFont(subFileName)
 
                         textViewVerse.text = verse
 
@@ -234,8 +235,8 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
         // 글자 바탕색을 칠한다. 색이 바뀌었으면 페이드할 함수를 돌려준다.
         private fun WordItemBinding.bindHighlight(item: AdapterItem.Word, @ColorInt from: Int): ((Float) -> Unit)? {
             val to = item.highlightColor
-            val word = item.word.hyphenated(wordTypeface == null)
-            val subWord = item.subWord?.hyphenated(subWordTypeface == null)
+            val word = item.word.hyphenated(Translation.bodyTypeface(fileName) == null)
+            val subWord = item.subWord?.hyphenated(Translation.bodyTypeface(subFileName) == null)
 
             if (from == to) {
                 textViewWord.setHighlight(shown(to), word)

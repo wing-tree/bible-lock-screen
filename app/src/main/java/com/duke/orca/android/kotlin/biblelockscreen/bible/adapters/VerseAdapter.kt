@@ -14,6 +14,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.hyphenated
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Translation
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.entries.Bible
+import com.duke.orca.android.kotlin.biblelockscreen.bible.useTranslationFont
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.BookItemBinding
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.VerseItemBinding
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
@@ -76,6 +77,7 @@ class VerseAdapter(
             when(item) {
                 is AdapterItem.Book -> {
                     if (viewBinding is BookItemBinding) {
+                        viewBinding.root.useTranslationFont(DataStore.Translation.getFileName(viewBinding.root.context))
                         viewBinding.root.text = bible.name(item.value)
                     }
                 }
@@ -85,11 +87,11 @@ class VerseAdapter(
                         viewBinding.textViewChapter.text = "${item.chapter}"
                         viewBinding.textViewVerse.text = "${item.verse}"
 
-                        // 앱 글꼴로 다 그리지 못하는 번역본은 시스템 세리프로 그린다.
-                        val typeface = Translation.bodyTypeface(DataStore.Translation.getFileName(viewBinding.root.context))
-                        val bundledFont = typeface == null
+                        val fileName = DataStore.Translation.getFileName(viewBinding.root.context)
+                        val bundledFont = Translation.bodyTypeface(fileName) == null
 
-                        typeface?.let { viewBinding.textViewWord.typeface = it }
+                        viewBinding.textViewWord.useTranslationFont(fileName)
+                        viewBinding.textViewBook.useTranslationFont(fileName)
 
                         if (searchWord.isBlank()) {
                             viewBinding.textViewWord.text = item.word.hyphenated(bundledFont)

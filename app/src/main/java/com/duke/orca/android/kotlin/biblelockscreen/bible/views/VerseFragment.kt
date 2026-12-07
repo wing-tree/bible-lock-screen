@@ -32,6 +32,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Tran
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.entries.Verse
 import com.duke.orca.android.kotlin.biblelockscreen.bible.share
 import com.duke.orca.android.kotlin.biblelockscreen.bible.shareAsImage
+import com.duke.orca.android.kotlin.biblelockscreen.bible.useTranslationFont
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.VerseViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentVerseBinding
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
@@ -152,7 +153,12 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
     }
 
     private fun bind(binding: FragmentVerseBinding, verse: Verse, subVerse: Verse?) {
-        binding.textViewWord.text = verse.word.hyphenated(Translation.bodyTypeface(DataStore.Translation.getFileName(requireContext())) == null)
+        val fileName = DataStore.Translation.getFileName(requireContext())
+        val subFileName = DataStore.Translation.getSubFileName(requireContext())
+
+        binding.textViewWord.useTranslationFont(fileName)
+        binding.textViewBook.useTranslationFont(fileName)
+        binding.textViewWord.text = verse.word.hyphenated(Translation.bodyTypeface(fileName) == null)
         binding.textViewBook.text = viewModel.bible.name(verse.book)
         binding.textViewChapter.text = "${verse.chapter}"
         binding.textViewVerse.text = "${verse.verse}"
@@ -161,7 +167,9 @@ class VerseFragment : BaseFragment<FragmentVerseBinding>(),
             binding.textViewSubWord.show()
             binding.linearLayoutSub.show()
 
-            binding.textViewSubWord.text = it.word.hyphenated(Translation.bodyTypeface(DataStore.Translation.getSubFileName(requireContext())) == null)
+            binding.textViewSubWord.useTranslationFont(subFileName)
+            binding.textViewSubBook.useTranslationFont(subFileName)
+            binding.textViewSubWord.text = it.word.hyphenated(Translation.bodyTypeface(subFileName) == null)
             binding.textViewSubBook.text = viewModel.subBible?.name(it.book) ?: BLANK
             binding.textViewSubChapter.text = "${it.chapter}"
             binding.textViewSubVerse.text = "${it.verse}"

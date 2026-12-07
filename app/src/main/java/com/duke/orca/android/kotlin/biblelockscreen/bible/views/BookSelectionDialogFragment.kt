@@ -2,12 +2,12 @@ package com.duke.orca.android.kotlin.biblelockscreen.bible.views
 
 import android.content.Context
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
@@ -20,9 +20,11 @@ import com.duke.orca.android.kotlin.biblelockscreen.application.hide
 import com.duke.orca.android.kotlin.biblelockscreen.application.show
 import com.duke.orca.android.kotlin.biblelockscreen.base.LinearLayoutManagerWrapper
 import com.duke.orca.android.kotlin.biblelockscreen.base.views.BaseDialogFragment
+import com.duke.orca.android.kotlin.biblelockscreen.bible.useTranslationFont
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.BookSelectionDialogViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.BookSelectionItemBinding
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentBookSelectionDialogBinding
+import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -160,6 +162,7 @@ class BookSelectionDialogFragment : BaseDialogFragment<FragmentBookSelectionDial
                 if (item is AdapterItem.Book) {
                     viewBinding.textViewTestament.hide()
                     viewBinding.textViewBook.show()
+                    viewBinding.textViewBook.useTranslationFont(DataStore.Translation.getFileName(viewBinding.root.context))
                     // 검색어에 맞은 글자는 강조색으로 칠한다. 검색 중이 아니면 지금 책을 강조색으로 둔다.
                     val highlight = item.highlight
 

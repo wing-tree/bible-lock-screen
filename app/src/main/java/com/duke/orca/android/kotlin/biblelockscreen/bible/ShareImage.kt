@@ -78,6 +78,7 @@ private fun drawVerse(context: Context, bible: Bible, content: Content): Bitmap 
     val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFFFFFF.toInt()
         this.typeface = typeface
+        Translation.textLocale(DataStore.Translation.getFileName(context))?.let { textLocale = it }
     }
     var textSize = MAX_TEXT_SIZE
     var layout: StaticLayout

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Typeface
 import android.os.Build
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
+import java.util.Locale
 
 object Translation {
     data class Model(
@@ -265,8 +266,19 @@ object Translation {
         }
     }
 
-    // 앱 글꼴(나눔명조)이 다 그리는 언어. 나머지 언어 본문은 글자마다 글꼴이 섞이지 않게 시스템 세리프로 그린다.
-    fun usesBundledFont(fileName: String) = getLanguage(fileName) in setOf(Language.KOREAN, Language.ENGLISH, Language.GERMAN, Language.FRENCH)
+    // 앱 글꼴(나눔명조)이 다 그리는 언어(스페인어·포르투갈어 글자는 tools/fonts/fill_latin.py 로 채웠다).
+    // 나머지(베트남어·러시아어·일본어·중국어·아랍어)는 글자마다 글꼴이 섞이지 않게 시스템 세리프로 그린다.
+    fun usesBundledFont(fileName: String) = getLanguage(fileName) in setOf(
+        Language.KOREAN, Language.ENGLISH, Language.GERMAN, Language.FRENCH,
+        Language.SPANISH, Language.PORTUGUESE, Language.ITALIAN, Language.DUTCH
+    )
+
+    // 한자는 언어마다 글자꼴이 달라(한·중·일) 그 번역본 언어로 그리게 한다. 그 밖은 null(기기 언어 그대로).
+    fun textLocale(fileName: String): Locale? = when (getLanguage(fileName)) {
+        Language.JAPANESE -> Locale.JAPANESE
+        Language.CHINESE -> Locale.TRADITIONAL_CHINESE
+        else -> null
+    }
 
     // 본문 글꼴. null 이면 레이아웃의 앱 글꼴 그대로 쓴다.
     fun bodyTypeface(fileName: String): Typeface? =

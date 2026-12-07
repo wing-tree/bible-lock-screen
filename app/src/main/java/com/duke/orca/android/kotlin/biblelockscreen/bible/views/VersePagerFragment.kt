@@ -23,26 +23,28 @@ import com.duke.orca.android.kotlin.biblelockscreen.base.views.BaseDialogFragmen
 import com.duke.orca.android.kotlin.biblelockscreen.base.views.BaseFragment
 import com.duke.orca.android.kotlin.biblelockscreen.base.views.FragmentContainerActivity
 import com.duke.orca.android.kotlin.biblelockscreen.bible.adapters.VersePagerAdapter
-import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.DailyVerses
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.BookToChapters
+import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
+import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.DailyVerses
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.entries.Verse
 import com.duke.orca.android.kotlin.biblelockscreen.bible.pagetransformer.PageTransformer
 import com.duke.orca.android.kotlin.biblelockscreen.bible.unlock.UnlockController
+import com.duke.orca.android.kotlin.biblelockscreen.bible.useTranslationFont
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.VersePagerViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentVersePagerBinding
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.devicecredential.DeviceCredential
 import com.duke.orca.android.kotlin.biblelockscreen.devicecredential.annotation.RequireDeviceCredential
+import com.duke.orca.android.kotlin.biblelockscreen.lockscreen.LockBackground
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.Database
+import com.duke.orca.android.kotlin.biblelockscreen.plan.Chapter
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlanFragment
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlans
 import com.duke.orca.android.kotlin.biblelockscreen.review.Review
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
-import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlanFragment
-import com.duke.orca.android.kotlin.biblelockscreen.plan.Chapter
-import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlans
-import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
 import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import com.google.android.material.navigation.NavigationView
 import dagger.hilt.android.AndroidEntryPoint
@@ -50,13 +52,12 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import io.reactivex.rxjava3.subjects.BehaviorSubject
-import com.duke.orca.android.kotlin.biblelockscreen.lockscreen.LockBackground
+import kotlin.math.abs
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import kotlin.math.abs
-import kotlin.random.Random
 
 @AndroidEntryPoint
 @RequireDeviceCredential
@@ -432,6 +433,7 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
             .subscribeOn(Schedulers.io())
             .subscribe {
                 if (currentVerse?.book.not(it.book)) {
+                    viewBinding.textViewBook.useTranslationFont(DataStore.Translation.getFileName(requireContext()))
                     viewBinding.textViewBook.text = viewModel.bibleBook.name(it.book)
 
                     viewBinding.dropdownMenuChapter.setAdapter(

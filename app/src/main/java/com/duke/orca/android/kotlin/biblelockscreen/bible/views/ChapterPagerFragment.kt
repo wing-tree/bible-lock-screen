@@ -1,64 +1,65 @@
 package com.duke.orca.android.kotlin.biblelockscreen.bible.views
 
-import androidx.core.os.BundleCompat
 import android.app.Activity
+import android.app.NotificationManager
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.widget.Toolbar
-import androidx.fragment.app.*
-import androidx.viewpager2.widget.ViewPager2
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
+import androidx.core.os.BundleCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
-import android.view.MenuItem
-import com.duke.orca.android.kotlin.biblelockscreen.review.Review
-import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsFragment
-import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
-import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
-import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
-import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlanFragment
+import androidx.fragment.app.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.viewpager2.widget.ViewPager2
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.ad.ChapterMrec
 import com.duke.orca.android.kotlin.biblelockscreen.ad.NativeAds
+import com.duke.orca.android.kotlin.biblelockscreen.ad.RewardedAds
 import com.duke.orca.android.kotlin.biblelockscreen.application.*
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.*
 import com.duke.orca.android.kotlin.biblelockscreen.base.viewmodels.FragmentContainerViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.base.views.BaseDialogFragment
 import com.duke.orca.android.kotlin.biblelockscreen.base.views.BaseFragment
+import com.duke.orca.android.kotlin.biblelockscreen.base.views.BaseLockScreenActivity
 import com.duke.orca.android.kotlin.biblelockscreen.bible.adapters.ChapterPagerAdapter
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.BookToChapters
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Translation
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.entries.Position
+import com.duke.orca.android.kotlin.biblelockscreen.bible.useTranslationFont
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.ChapterPagerViewModel
 import com.duke.orca.android.kotlin.biblelockscreen.databinding.FragmentChapterPagerBinding
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
-import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.Database
-import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.SubDatabase
-import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsBottomSheetDialogFragment
-import com.duke.orca.android.kotlin.biblelockscreen.settings.views.TranslationSelectionDialogFragment
-import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import com.duke.orca.android.kotlin.biblelockscreen.listen.BibleReader
-import com.duke.orca.android.kotlin.biblelockscreen.base.views.BaseLockScreenActivity
 import com.duke.orca.android.kotlin.biblelockscreen.listen.ListenQuota
 import com.duke.orca.android.kotlin.biblelockscreen.listen.ReadingService
-import com.duke.orca.android.kotlin.biblelockscreen.ad.RewardedAds
-import android.app.NotificationManager
-import android.widget.Toast
-import androidx.core.content.ContextCompat
-import androidx.appcompat.app.AlertDialog
+import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.Database
+import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.SubDatabase
+import com.duke.orca.android.kotlin.biblelockscreen.plan.ReadingPlanFragment
+import com.duke.orca.android.kotlin.biblelockscreen.review.Review
+import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsBottomSheetDialogFragment
+import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsFragment
+import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
+import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
+import com.duke.orca.android.kotlin.biblelockscreen.settings.views.TranslationSelectionDialogFragment
+import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
+import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 @AndroidEntryPoint
@@ -322,6 +323,9 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
             val fileName = DataStore.Translation.getFileName(requireContext())
             val subFileName = DataStore.Translation.getSubFileName(requireContext())
 
+            textViewTranslation.useTranslationFont(fileName)
+            textViewSubTranslation.useTranslationFont(subFileName)
+            textViewBook.useTranslationFont(fileName)
             textViewTranslation.text = Translation.findNameByFileName(fileName)
 
             if (subFileName.isNotBlank()) {
