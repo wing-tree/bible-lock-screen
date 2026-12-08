@@ -100,7 +100,10 @@ class FontSettingsBottomSheetDialogFragment : BottomSheetDialogFragment() {
             }
         }
 
-        viewBinding.materialButtonToggleGroup.addOnButtonCheckedListener { _, checkedId, _ ->
+        // 버튼을 바꾸면 해제된 버튼도 알려 온다. 해제가 나중에 오면 이전 정렬로 덮어써지므로 고른 버튼만 저장한다.
+        viewBinding.materialButtonToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked.not()) return@addOnButtonCheckedListener
+
             val imageView = viewBinding.imageViewTextAlignment
             val textAlignment = when(checkedId) {
                 R.id.material_button_align_left -> {

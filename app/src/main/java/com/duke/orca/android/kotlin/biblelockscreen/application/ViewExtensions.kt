@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.*
 import android.text.style.LineBackgroundSpan
+import android.view.Gravity
 import android.view.View
 import android.view.View.MeasureSpec
 import android.view.ViewPropertyAnimator
@@ -499,6 +500,9 @@ fun TextView.setHighlightedText(@ColorInt color: Int, text: String) {
 }
 
 fun TextView.setHighlightedText(span: HighlightColorSpan, text: String) {
+    // 칠을 글자가 놓인 자리에 맞추려고 이 글의 정렬을 넘긴다(가운데·오른쪽 정렬).
+    span.gravity = gravity
+
     SpannableString(text).apply {
         setSpan(span, 0, text.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         setText(this, TextView.BufferType.SPANNABLE)
@@ -515,6 +519,10 @@ fun TextView.setTextWithFading(text: CharSequence) {
 // 칠하기를 페이드로 보이려고 색을 바꿀 수 있게 둔다(바꾼 뒤 invalidate).
 class HighlightColorSpan (@ColorInt var highlightColor: Int) : LineBackgroundSpan {
     private val rect = Rect()
+    private val bounds = Rect()
+
+    // 이 글의 정렬(TextView.gravity). 줄마다 글자가 놓인 자리에 칠한다.
+    var gravity: Int = Gravity.START
 
     override fun drawBackground(
         canvas: Canvas,
@@ -529,16 +537,21 @@ class HighlightColorSpan (@ColorInt var highlightColor: Int) : LineBackgroundSpa
         end: Int,
         lineNumber: Int
     ) {
-        val bounds = Rect()
+        // 줄 끝 공백은 정렬할 때 빠지므로 칠할 폭에서도 뺀다.
+        var lineEnd = end
+
+        while (lineEnd > start && text[lineEnd - 1].isWhitespace()) lineEnd--
+
+        val width = paint.measureText(text, start, lineEnd).roundToInt()
+        val x = when (Gravity.getAbsoluteGravity(gravity, View.LAYOUT_DIRECTION_LTR) and Gravity.HORIZONTAL_GRAVITY_MASK) {
+            Gravity.CENTER_HORIZONTAL -> left + (right - left - width) / 2
+            Gravity.RIGHT -> right - width
+            else -> left
+        }
         val color: Int = paint.color
-        val width = paint.measureText(text, start, end).roundToInt()
 
         paint.getTextBounds(text.toString(), 0, text.length, bounds)
-
-        rect[left, baseline + bounds.top, left + width] = baseline + bounds.bottom
-
-        bounds.top = baseline + bounds.top
-        bounds.bottom = baseline + bounds.bottom
+        rect.set(x, baseline + bounds.top, x + width, baseline + bounds.bottom)
 
         paint.color = highlightColor
         canvas.drawRect(rect, paint)
