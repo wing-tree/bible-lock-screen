@@ -128,9 +128,9 @@ object DataStore {
         const val DEFAULT_SIZE = 16.0f
 
         // 읽기 화면 본문 행간(줄 높이 배수). 글꼴 시트에서 MIN~MAX 를 STEP 씩 고른다.
-        const val DEFAULT_LINE_SPACING = 1.0f
+        const val DEFAULT_LINE_SPACING = 1.15f
         const val MIN_LINE_SPACING = 1.0f
-        const val MAX_LINE_SPACING = 1.25f
+        const val MAX_LINE_SPACING = 1.5f
         const val LINE_SPACING_STEP = 0.05f
 
         object TextAlignment {
