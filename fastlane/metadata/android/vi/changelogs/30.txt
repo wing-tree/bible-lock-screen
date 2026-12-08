@@ -1,0 +1,4 @@
+- Chụm hai ngón tay trên văn bản để đổi cỡ chữ
+- Chữ lớn hơn (tối đa 36)
+- Thêm lựa chọn giãn dòng
+- Sửa căn lề văn bản và vị trí bút đánh dấu

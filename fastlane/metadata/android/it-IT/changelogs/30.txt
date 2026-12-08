@@ -1,0 +1,4 @@
+- Pizzica il testo con due dita per cambiare la dimensione
+- Testo più grande (fino a 36)
+- Più opzioni di interlinea
+- Corretti l'allineamento del testo e l'evidenziatore

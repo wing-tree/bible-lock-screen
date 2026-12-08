@@ -1,0 +1,4 @@
+- Faça pinça com dois dedos para mudar o tamanho da letra
+- Letra maior (até 36)
+- Mais opções de espaçamento entre linhas
+- Corrigidos o alinhamento do texto e o marca-texto

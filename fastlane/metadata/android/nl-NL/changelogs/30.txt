@@ -1,0 +1,4 @@
+- Knijp met twee vingers in de tekst om de lettergrootte te wijzigen
+- Grotere letters (tot 36)
+- Meer keuze in regelafstand
+- Tekstuitlijning en markering verbeterd

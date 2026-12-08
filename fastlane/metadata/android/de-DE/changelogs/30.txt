@@ -1,0 +1,4 @@
+- Schriftgröße mit zwei Fingern per Zoomgeste ändern
+- Größere Schrift (bis 36)
+- Mehr Zeilenabstand einstellbar
+- Textausrichtung und Markerposition korrigiert

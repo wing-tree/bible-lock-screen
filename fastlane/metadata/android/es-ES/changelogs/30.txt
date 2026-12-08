@@ -1,0 +1,4 @@
+- Pellizca el texto con dos dedos para cambiar el tamaño
+- Letra más grande (hasta 36)
+- Más opciones de interlineado
+- Corregidos la alineación del texto y el resaltado

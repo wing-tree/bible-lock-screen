@@ -1,0 +1,4 @@
+- Pinch the text with two fingers to change the font size
+- Larger font sizes (up to 36)
+- Wider line spacing options
+- Fixed text alignment and highlighter position

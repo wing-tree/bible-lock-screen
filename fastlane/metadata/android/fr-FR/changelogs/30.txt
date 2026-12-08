@@ -1,0 +1,4 @@
+- Pincez le texte à deux doigts pour changer la taille
+- Texte plus grand (jusqu'à 36)
+- Interligne réglable plus large
+- Alignement du texte et surlignage corrigés
