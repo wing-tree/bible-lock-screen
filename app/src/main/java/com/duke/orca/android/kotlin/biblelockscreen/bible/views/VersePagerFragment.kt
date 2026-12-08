@@ -53,6 +53,7 @@ import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import io.reactivex.rxjava3.subjects.BehaviorSubject
 import kotlin.math.abs
+import java.time.LocalDate
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -98,6 +99,17 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
             viewModel.get(versePagerAdapter.idAt(position))
             updateArrows(position)
             placeAd(position)
+        }
+
+        // 끝의 가짜 칸에 멈추면 같은 구절의 진짜 칸으로 옮긴다(넘긴 것으로 치지 않게 광고 자리도 맞춘다).
+        override fun onPageScrollStateChanged(state: Int) {
+            super.onPageScrollStateChanged(state)
+            if (state != ViewPager2.SCROLL_STATE_IDLE) return
+
+            versePagerAdapter.wrap(viewBinding.viewPager2.currentItem)?.let {
+                lastPosition = it
+                viewBinding.viewPager2.setCurrentItem(it, false)
+            }
         }
     }
 
@@ -482,8 +494,10 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
 
     // 첫 구절·마지막 구절에서는 더 갈 곳이 없는 쪽 화살표를 숨긴다.
     private fun updateArrows(position: Int) {
-        viewBinding.imageViewPrevious.visibility = if (position > 0) View.VISIBLE else View.INVISIBLE
-        viewBinding.imageViewNext.visibility = if (position < versePagerAdapter.itemCount.dec()) View.VISIBLE else View.INVISIBLE
+        val isLooping = versePagerAdapter.isLooping
+
+        viewBinding.imageViewPrevious.visibility = if (isLooping || position > 0) View.VISIBLE else View.INVISIBLE
+        viewBinding.imageViewNext.visibility = if (isLooping || position < versePagerAdapter.itemCount.dec()) View.VISIBLE else View.INVISIBLE
     }
 
     // 설정한 구절 순서에 맞춰 시작할 구절 id 를 정한다. 즐겨찾기만 보기면 넘길 목록도 여기서 정한다.
@@ -501,7 +515,15 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
                 current
             }
             DataStore.LockScreen.VerseOrder.RANDOM -> Random.nextInt(VERSE_COUNT)
-            else -> current
+            else -> {
+                // 날이 바뀐 뒤 처음 열면 마지막으로 본 구절의 다음 구절(계시록 끝 다음은 창세기 1:1).
+                // 며칠 만에 열어도 한 구절만 넘긴다. 처음(기록 없음)은 그대로.
+                val today = LocalDate.now().toEpochDay()
+                val day = DataStore.Verse.getVerseDay(context)
+
+                if (day != today) DataStore.Verse.putVerseDay(context, today)
+                if (day in 1 until today) Math.floorMod(current.inc(), VERSE_COUNT) else current
+            }
         }
     }
 

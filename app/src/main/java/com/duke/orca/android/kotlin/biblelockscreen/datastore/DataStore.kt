@@ -98,6 +98,11 @@ object DataStore {
         fun getCurrentVerse(context: Context) = getInt(context, PreferencesKeys.Verse.currentVerse, 0)
 
         fun putCurrentVerse(context: Context, value: Int) = putAsync(context, PreferencesKeys.Verse.currentVerse, value)
+
+        // '순서대로' 잠금화면이 마지막으로 열린 날(epoch day, 0 = 기록 없음). 날이 바뀌면 한 구절 넘긴다.
+        fun getVerseDay(context: Context) = get(context, PreferencesKeys.Verse.verseDay, 0L)
+
+        fun putVerseDay(context: Context, value: Long) = putAsync(context, PreferencesKeys.Verse.verseDay, value)
     }
 
     object Display {

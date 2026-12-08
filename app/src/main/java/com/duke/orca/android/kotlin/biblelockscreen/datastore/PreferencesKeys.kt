@@ -17,6 +17,7 @@ object PreferencesKeys {
     object Verse {
         private const val OBJECT_NAME = "Verse"
         val currentVerse = intPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.currentVerse")
+        val verseDay = longPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.verseDay")
     }
 
     object Font {
