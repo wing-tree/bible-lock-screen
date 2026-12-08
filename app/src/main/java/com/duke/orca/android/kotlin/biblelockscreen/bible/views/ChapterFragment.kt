@@ -2,6 +2,8 @@ package com.duke.orca.android.kotlin.biblelockscreen.bible.views
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
@@ -26,6 +28,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.bible.adapters.ChapterMrecAd
 import com.duke.orca.android.kotlin.biblelockscreen.bible.adapters.WordAdapter
 import com.duke.orca.android.kotlin.biblelockscreen.bible.copyToClipboard
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Content
+import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Font
 import com.duke.orca.android.kotlin.biblelockscreen.bible.share
 import com.duke.orca.android.kotlin.biblelockscreen.bible.shareAsImage
 import com.duke.orca.android.kotlin.biblelockscreen.bible.viewmodels.ChapterViewModel
@@ -41,6 +44,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import kotlin.math.roundToInt
 
 @FlowPreview
 @AndroidEntryPoint
@@ -120,6 +124,8 @@ class ChapterFragment : ViewStubFragment(),
                     }
                 })
 
+                addOnItemTouchListener(pinchToZoom())
+
                 delayOnLifecycle(Duration.Delay.SCROLL) {
                     scrollToPosition(position)
                     fadeIn(Duration.Animation.FADE_IN)
@@ -162,6 +168,93 @@ class ChapterFragment : ViewStubFragment(),
                 BibleReader.state.collect { showReading(it) }
             }
         }
+    }
+
+    // 두 손가락으로 벌리고 오므려 본문 글자 크기를 1 씩 바꾼다. 집는 동안엔 화면에만 바꾸고 손을 떼면 저장한다.
+    private fun pinchToZoom(): RecyclerView.OnItemTouchListener {
+        var startSize = DataStore.Font.DEFAULT_SIZE
+        var scale = 1f
+        var anchorPosition = RecyclerView.NO_POSITION
+        var anchorOffset = 0
+
+        val detector = ScaleGestureDetector(requireContext(), object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                val recyclerView = _viewBinding?.recyclerViewChapter ?: return false
+
+                startSize = wordAdapter.currentFont?.size ?: DataStore.Font.DEFAULT_SIZE
+                scale = 1f
+
+                // 손가락 사이에 있던 구절을 그 자리에 붙잡아 둔다.
+                val child = recyclerView.findChildViewUnder(detector.focusX, detector.focusY)
+                anchorPosition = child?.let { recyclerView.getChildAdapterPosition(it) } ?: RecyclerView.NO_POSITION
+                anchorOffset = (child?.top ?: 0) - recyclerView.paddingTop
+
+                return true
+            }
+
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                scale *= detector.scaleFactor
+
+                val font = wordAdapter.currentFont ?: Font.getDefaultFont()
+                val size = (startSize * scale).roundToInt().toFloat()
+                    .coerceIn(DataStore.Font.MIN_SIZE, DataStore.Font.MAX_SIZE)
+
+                if (size != font.size) {
+                    wordAdapter.setFont(font.copy(size = size))
+                    showFontSize(size)
+
+                    if (anchorPosition != RecyclerView.NO_POSITION) {
+                        (_viewBinding?.recyclerViewChapter?.layoutManager as? LinearLayoutManager)
+                            ?.scrollToPositionWithOffset(anchorPosition, anchorOffset)
+                    }
+                }
+
+                return true
+            }
+
+            override fun onScaleEnd(detector: ScaleGestureDetector) {
+                val size = wordAdapter.currentFont?.size ?: return
+
+                if (size != startSize) viewModel.putFontSize(size)
+
+                _viewBinding?.textViewFontSize?.let { textView ->
+                    textView.animate().alpha(0f).setStartDelay(FONT_SIZE_HIDE_DELAY).withEndAction {
+                        textView.visibility = View.GONE
+                    }
+                }
+            }
+        })
+
+        return object : RecyclerView.OnItemTouchListener {
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                detector.onTouchEvent(e)
+
+                // 두 번째 손가락이 닿으면 장 넘기기(ViewPager2)와 스크롤을 막고 집기를 받는다.
+                if (e.pointerCount > 1) {
+                    rv.parent?.requestDisallowInterceptTouchEvent(true)
+                    rv.stopScroll()
+                    return true
+                }
+
+                return detector.isInProgress
+            }
+
+            override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {
+                detector.onTouchEvent(e)
+            }
+
+            override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
+            }
+        }
+    }
+
+    private fun showFontSize(size: Float) {
+        val textView = _viewBinding?.textViewFontSize ?: return
+
+        textView.text = size.roundToInt().toString()
+        textView.animate().cancel()
+        textView.alpha = 1f
+        textView.visibility = View.VISIBLE
     }
 
     private fun loadMrecNearEnd() {
@@ -298,6 +391,9 @@ class ChapterFragment : ViewStubFragment(),
 
         // 장 끝에서 이만큼 앞의 구절이 보이면 장 끝 광고를 받는다(2: 마지막 바로 앞 구절). 받는 순간 노출로 세므로 끝까지 읽을 때만 받는다.
         private const val MREC_LOAD_AHEAD = 2
+
+        // 핀치를 끝내고 글자 크기 표시를 지우기까지(ms).
+        private const val FONT_SIZE_HIDE_DELAY = 600L
 
         private object Key {
             private const val OBJECT_NAME = "Key"

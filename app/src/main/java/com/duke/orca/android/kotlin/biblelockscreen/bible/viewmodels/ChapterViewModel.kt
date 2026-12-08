@@ -90,6 +90,12 @@ class ChapterViewModel @Inject constructor(
     }
 
 
+    fun putFontSize(size: Float) {
+        viewModelScope.launch(Dispatchers.IO) {
+            DataStore.Font.Bible.putSize(getApplication(), size)
+        }
+    }
+
     fun updateFavorite(id: Int, favorite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             verseRepository.updateFavorite(id, favorite)

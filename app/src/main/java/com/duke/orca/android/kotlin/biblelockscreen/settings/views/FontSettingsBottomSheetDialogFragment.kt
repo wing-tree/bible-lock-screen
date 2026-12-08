@@ -41,6 +41,7 @@ class FontSettingsBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
     private fun initData() {
         val font = DataStore.Font.Bible.getSize(requireContext())
+            .coerceIn(DataStore.Font.MIN_SIZE, DataStore.Font.MAX_SIZE)
         val textAlignment = DataStore.Font.Bible.getTextAlignment(requireContext())
 
         with(viewBinding) {

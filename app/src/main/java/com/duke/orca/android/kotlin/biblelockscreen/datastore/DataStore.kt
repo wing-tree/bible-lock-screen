@@ -127,6 +127,10 @@ object DataStore {
     object Font {
         const val DEFAULT_SIZE = 16.0f
 
+        // 읽기 화면 본문 글자 크기 범위(글꼴 시트 슬라이더·핀치 확대 공용).
+        const val MIN_SIZE = 12.0f
+        const val MAX_SIZE = 36.0f
+
         // 읽기 화면 본문 행간(줄 높이 배수). 글꼴 시트에서 MIN~MAX 를 STEP 씩 고른다.
         const val DEFAULT_LINE_SPACING = 1.15f
         const val MIN_LINE_SPACING = 1.0f

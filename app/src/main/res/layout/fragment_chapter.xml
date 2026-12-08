@@ -1,13 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.recyclerview.widget.RecyclerView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/recycler_view_chapter"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
     android:clipChildren="false"
-    android:clipToPadding="false"
-    android:paddingVertical="@dimen/padding_8dp"
-    android:visibility="invisible"
-    tools:visibility="visible" />
+    android:clipToPadding="false">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recycler_view_chapter"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/background"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingVertical="@dimen/padding_8dp"
+        android:visibility="invisible"
+        tools:visibility="visible" />
+
+    <!-- 핀치로 글자 크기를 바꾸는 동안 지금 크기를 보여 준다. -->
+    <TextView
+        android:id="@+id/text_view_font_size"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/background_font_size_indicator"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp"
+        android:textColor="@color/white"
+        android:textSize="16sp"
+        android:visibility="gone"
+        tools:text="18"
+        tools:visibility="visible" />
+
+</FrameLayout>

@@ -56,7 +56,8 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
 
     // 성경 듣기로 지금 읽는 구절(번호). 없으면 -1.
     private var readingVerse: Int = -1
-    private var currentFont: Font? = null
+    var currentFont: Font? = null
+        private set
     private var recyclerView: RecyclerView? = null
     private var onOptionsItemSelectedListener: OnOptionsItemSelectedListener? = null
 
