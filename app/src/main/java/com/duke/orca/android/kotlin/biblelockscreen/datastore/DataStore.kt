@@ -14,6 +14,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.Application
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.BLANK
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.serializers.RecentlyReadSerializer
+import com.duke.orca.android.kotlin.biblelockscreen.store.Billing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -302,5 +303,24 @@ object DataStore {
         fun getSubFileName(context: Context): String = getString(context, PreferencesKeys.Translation.subFileName, BLANK)
 
         fun putSubFileName(context: Context, value: String) = putAsync(context, PreferencesKeys.Translation.subFileName, value)
+
+        // 읽기 화면의 셋째 번역본(프리미엄). 프리미엄이 끝나면 고른 것은 남겨 두고 보이지만 않게 한다.
+        fun getThirdFileName(context: Context): String =
+            if (Billing.isPremium.value) getString(context, PreferencesKeys.Translation.thirdFileName, BLANK) else BLANK
+
+        fun putThirdFileName(context: Context, value: String) = putAsync(context, PreferencesKeys.Translation.thirdFileName, value)
+    }
+
+    object Premium {
+        fun isSupporter(context: Context) = getBoolean(context, PreferencesKeys.Premium.isSupporter, false)
+        fun putSupporter(context: Context, value: Boolean) = putAsync(context, PreferencesKeys.Premium.isSupporter, value)
+
+        // 고른 배경 그림(LockScene 이름). 비어 있으면 사진이나 기기 배경화면.
+        fun getScene(context: Context) = getString(context, PreferencesKeys.Premium.scene, BLANK)
+        fun putScene(context: Context, value: String) = putAsync(context, PreferencesKeys.Premium.scene, value)
+
+        // 마지막으로 고른 공유 카드 디자인(ShareStyle 이름).
+        fun getShareStyle(context: Context) = getString(context, PreferencesKeys.Premium.shareStyle, BLANK)
+        fun putShareStyle(context: Context, value: String) = putAsync(context, PreferencesKeys.Premium.shareStyle, value)
     }
 }

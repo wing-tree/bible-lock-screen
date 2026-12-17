@@ -6,10 +6,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import com.duke.orca.android.kotlin.biblelockscreen.R
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.*
 import com.duke.orca.android.kotlin.biblelockscreen.application.constants.BLANK
@@ -26,7 +29,12 @@ import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.persistence.database.SubDatabase
 import com.duke.orca.android.kotlin.biblelockscreen.review.Review
 import com.duke.orca.android.kotlin.biblelockscreen.settings.adapters.PreferenceAdapter.AdapterItem
+import com.duke.orca.android.kotlin.biblelockscreen.store.Backup
+import com.duke.orca.android.kotlin.biblelockscreen.store.Billing
 import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.lang.StringBuilder
 
 class SettingsFragment : PreferenceFragment(),
@@ -86,6 +94,8 @@ class SettingsFragment : PreferenceFragment(),
                 stringBuilder.append(it.name)
             }
 
+            appendThird(stringBuilder)
+
             val summary = stringBuilder.toString()
 
             activityViewModel.setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_RECREATE, true))
@@ -109,6 +119,41 @@ class SettingsFragment : PreferenceFragment(),
         return viewBinding.root
     }
 
+    private fun appendThird(stringBuilder: StringBuilder) {
+        val third = DataStore.Translation.getThirdFileName(requireContext())
+
+        if (third.isNotBlank()) {
+            stringBuilder.append("$COMMA ")
+            stringBuilder.append(Translation.findNameByFileName(third))
+        }
+    }
+
+    // 저장할 자리와 불러올 파일은 시스템 파일 창에서 고른다(저장소 권한이 필요 없다).
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument(Backup.MIME_TYPE)) { uri ->
+        uri ?: return@registerForActivityResult
+
+        val context = requireContext().applicationContext
+
+        lifecycleScope.launch {
+            val isSaved = withContext(Dispatchers.IO) { Backup.save(context, uri) }
+
+            Toast.makeText(context, if (isSaved) R.string.backup_created else R.string.backup_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@registerForActivityResult
+
+        val context = requireContext().applicationContext
+
+        lifecycleScope.launch {
+            val count = withContext(Dispatchers.IO) { Backup.restore(context, uri) }
+            val message = count?.let { getString(R.string.backup_restored, it) } ?: getString(R.string.backup_failed)
+
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun initData() {
         val stringBuilder = StringBuilder()
         val subFileName = DataStore.Translation.getSubFileName(requireContext())
@@ -120,6 +165,8 @@ class SettingsFragment : PreferenceFragment(),
             stringBuilder.append(Translation.findNameByFileName(subFileName))
         }
 
+        appendThird(stringBuilder)
+
         val translationSummary = stringBuilder.toString()
 
         preferenceAdapter.submitList(
@@ -129,11 +176,11 @@ class SettingsFragment : PreferenceFragment(),
                         requireContext(),
                         R.drawable.round_shopping_bag_24
                     ),
-                    summary = getString(R.string.remove_ads),
+                    summary = getString(R.string.premium_summary),
                     onClick = {
-                        addFragment(StoreFragment())
+                        addFragment(StoreFragment.newInstance(StoreFragment.Source.SETTINGS))
                     },
-                    body = getString(R.string.store)
+                    body = getString(R.string.premium)
                 ),
                 AdapterItem.Space(),
                 AdapterItem.Preference(
@@ -214,6 +261,26 @@ class SettingsFragment : PreferenceFragment(),
                     },
                     summary = translationSummary,
                     body = getString(R.string.translations)
+                ),
+                AdapterItem.Space(),
+                AdapterItem.Preference(
+                    drawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_round_save_24),
+                    onClick = {
+                        if (Billing.isPremium.value) {
+                            createBackup.launch(Backup.fileName())
+                        } else {
+                            addFragment(StoreFragment.newInstance(StoreFragment.Source.BACKUP))
+                        }
+                    },
+                    summary = getString(R.string.backup_create_summary),
+                    body = getString(R.string.backup_create)
+                ),
+                AdapterItem.Preference(
+                    drawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_round_restore_24),
+                    // 저장소 앱마다 JSON 형식을 다르게 알려 주어 모든 파일에서 고르게 한다.
+                    onClick = { openBackup.launch(arrayOf("*/*")) },
+                    summary = getString(R.string.backup_restore_summary),
+                    body = getString(R.string.backup_restore)
                 ),
                 AdapterItem.Space(),
                 AdapterItem.Preference(

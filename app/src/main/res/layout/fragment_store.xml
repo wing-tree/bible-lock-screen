@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/toolbar"
+        android:theme="@style/Toolbar"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="@string/premium"
+        app:titleTextColor="@color/title_text" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/padding_16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/premium_hero"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_family_nanum_myeongjo"
+                    android:text="@string/premium_title"
+                    android:textColor="@color/premium_gold"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/text_view_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_4dp"
+                    android:text="@string/premium_subtitle"
+                    android:textColor="#E6FFFFFF"
+                    android:textSize="@dimen/text_size_14dp" />
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_16dp"
+                app:cardBackgroundColor="@color/surface"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:id="@+id/linear_layout_comparison"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:id="@+id/linear_layout_purchase"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_8dp"
+                android:orientation="vertical">
+
+                <include android:id="@+id/plan_yearly" layout="@layout/plan_item" />
+
+                <include android:id="@+id/plan_monthly" layout="@layout/plan_item" />
+
+                <include android:id="@+id/plan_lifetime" layout="@layout/plan_item" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_purchase"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="@dimen/margin_12dp"
+                    android:backgroundTint="#225692"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/text_size_16dp"
+                    app:cornerRadius="14dp" />
+
+                <TextView
+                    android:id="@+id/text_view_terms"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_4dp"
+                    android:gravity="center"
+                    android:textColor="@color/medium_emphasis"
+                    android:textSize="@dimen/text_size_12dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/text_view_unavailable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_16dp"
+                android:gravity="center"
+                android:text="@string/store_unavailable"
+                android:textColor="@color/medium_emphasis"
+                android:textSize="@dimen/text_size_14dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text_view_manage"
+                style="@style/StoreLink"
+                android:text="@string/manage_subscription"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text_view_restore"
+                style="@style/StoreLink"
+                android:text="@string/restore_purchases" />
+
+            <LinearLayout
+                android:id="@+id/linear_layout_support"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_16dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/support_title"
+                    android:textColor="@color/high_emphasis"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/text_view_support_summary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_4dp"
+                    android:text="@string/support_summary"
+                    android:textColor="@color/medium_emphasis"
+                    android:textSize="@dimen/text_size_14dp" />
+
+                <LinearLayout
+                    android:id="@+id/linear_layout_support_buttons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_8dp"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

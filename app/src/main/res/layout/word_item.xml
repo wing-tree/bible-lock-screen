@@ -53,6 +53,18 @@
             app:layout_constraintTop_toBottomOf="@+id/text_view_word"
             tools:text="참고 선을 행하여 영광과 존귀와 썩지 아니함을 구하는 자에게는 영생으로 하시고" />
 
+        <TextView
+            android:id="@+id/text_view_third_word"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_10dp"
+            android:fontFamily="@font/font_family_nanum_myeongjo"
+            android:textColor="@color/sub_text"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@+id/text_view_word"
+            app:layout_constraintStart_toStartOf="@+id/text_view_word"
+            app:layout_constraintTop_toBottomOf="@+id/text_view_sub_word" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <FrameLayout

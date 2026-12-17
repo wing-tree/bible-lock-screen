@@ -54,9 +54,15 @@ abstract class SubDatabase: RoomDatabase() {
             }
         }
 
-        private fun open(context: Context): SubDatabase? {
-            val subFileName = DataStore.Translation.getSubFileName(context)
+        // 셋째 번역본(프리미엄). 고르지 않았으면 null.
+        fun getThird(context: Context): SubDatabase? = synchronized(this) {
+            open(context.applicationContext, DataStore.Translation.getThirdFileName(context))
+        }
 
+        private fun open(
+            context: Context,
+            subFileName: String = DataStore.Translation.getSubFileName(context)
+        ): SubDatabase? {
             if (subFileName.isBlank()) return null
 
             return instances.getOrPut(subFileName) {

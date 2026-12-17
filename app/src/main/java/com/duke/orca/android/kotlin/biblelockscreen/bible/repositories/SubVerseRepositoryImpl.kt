@@ -66,5 +66,12 @@ class SubVerseRepositoryImpl @Inject constructor(private val datasource: VerseDa
 
             return SubVerseRepositoryImpl(SubVerseDatasourceImpl { SubDatabase.getInstance(application) ?: database })
         }
+
+        // 셋째 번역본(프리미엄).
+        fun third(application: Application): VerseRepository? {
+            val database = SubDatabase.getThird(application) ?: return null
+
+            return SubVerseRepositoryImpl(SubVerseDatasourceImpl { database })
+        }
     }
 }

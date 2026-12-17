@@ -5,11 +5,14 @@ import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.*
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.GravityCompat.END
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
@@ -44,6 +47,7 @@ import com.duke.orca.android.kotlin.biblelockscreen.review.Review
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.FontSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.LockScreenSettingsFragment
 import com.duke.orca.android.kotlin.biblelockscreen.settings.views.SettingsFragment
+import com.duke.orca.android.kotlin.biblelockscreen.store.Billing
 import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
 import com.duke.orca.android.kotlin.biblelockscreen.widget.DropdownMenu
 import com.google.android.material.navigation.NavigationView
@@ -266,10 +270,12 @@ class VersePagerFragment : BaseFragment<FragmentVersePagerBinding>(),
         viewLifecycleOwner.lifecycleScope.launch {
             val background = withContext(Dispatchers.IO) { LockBackground.load(requireContext().applicationContext) }
 
-            drawerLayout.background = background
+            // 시스템 바 뒤까지 덮게 창에 건다. 없으면 비워 기기 배경화면을 비춘다.
+            requireActivity().window.setBackgroundDrawable(background ?: ColorDrawable(Color.TRANSPARENT))
         }
 
         showReadingPlan()
+        viewBinding.imageViewSupporter.isVisible = Billing.isSupporter.value
     }
 
     // 읽기 계획이 있고 오늘 분량이 남았으면 오늘의 읽기를 보여 주고, 누르면 아직 읽지 않은 첫 장을 연다.

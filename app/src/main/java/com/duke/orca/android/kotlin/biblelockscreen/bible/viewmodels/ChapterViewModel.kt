@@ -39,8 +39,13 @@ class ChapterViewModel @Inject constructor(
         SubVerseRepositoryImpl.from(application)
     }
 
+    private val thirdVerseRepository by lazy {
+        SubVerseRepositoryImpl.third(application)
+    }
+
     private val verses = MutableLiveData<List<Verse>>()
     private val subVerses = MutableLiveData<List<Verse>>()
+    private val thirdVerses = MutableLiveData<List<Verse>>()
 
     private val font = preferencesDataStore.data.distinctUntilChanged().mapLatest {
         val size = it[PreferencesKeys.Font.Bible.size] ?: DataStore.Font.DEFAULT_SIZE
@@ -68,6 +73,10 @@ class ChapterViewModel @Inject constructor(
         addSource(subVerses) {
             value = combine(verses, subVerses, font)
         }
+
+        addSource(thirdVerses) {
+            value = combine(verses, subVerses, font)
+        }
     }
 
     val book by lazy { bookRepository.get() }
@@ -89,6 +98,13 @@ class ChapterViewModel @Inject constructor(
         }
     }
 
+    fun getThirdVerses(book: Int, chapter: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            thirdVerseRepository?.get(book, chapter)?.collect {
+                thirdVerses.postValue(it)
+            }
+        }
+    }
 
     fun putFontSize(size: Float) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -169,7 +185,10 @@ class ChapterViewModel @Inject constructor(
             }
         }
 
-        adapterItems.addAll(words)
+        // 셋째 번역본은 절 번호로 맞춘다. 그 절이 없으면 비워 둔다.
+        val third = thirdVerses.value?.associateBy { it.verse }
+
+        adapterItems.addAll(if (third == null) words else words.map { it.copy(thirdWord = third[it.verse]?.word) })
 
         return adapterItems to font
     }

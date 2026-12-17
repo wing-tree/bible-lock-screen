@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
+import com.duke.orca.android.kotlin.biblelockscreen.store.Billing
 
 open class BaseLockScreenActivity : AppCompatActivity() {
     protected val activity: BaseLockScreenActivity
@@ -46,6 +47,11 @@ open class BaseLockScreenActivity : AppCompatActivity() {
                 window.addFlags(flags)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Billing.refresh()
     }
 
     // 내비게이션 바 자리에 칠하는 색. 화면이 바꿀 수 있다(읽기 화면은 아래 막대와 같은 색). null 이면 테마 색.

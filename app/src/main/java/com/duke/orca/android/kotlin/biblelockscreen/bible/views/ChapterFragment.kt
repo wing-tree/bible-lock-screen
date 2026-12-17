@@ -354,6 +354,7 @@ class ChapterFragment : ViewStubFragment(),
     private fun initData() {
         viewModel.getVerses(book, chapter)
         viewModel.getSubVerses(book, chapter)
+        viewModel.getThirdVerses(book, chapter)
     }
 
     private fun observe() {

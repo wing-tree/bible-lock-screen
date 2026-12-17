@@ -95,5 +95,13 @@ object PreferencesKeys {
         private const val OBJECT_NAME = "Translation"
         val fileName = stringPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.fileName")
         val subFileName = stringPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.subFileName")
+        val thirdFileName = stringPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.thirdFileName")
+    }
+
+    object Premium {
+        private const val OBJECT_NAME = "Premium"
+        val isSupporter = booleanPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.isSupporter")
+        val scene = stringPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.scene")
+        val shareStyle = stringPreferencesKey("$PACKAGE_NAME.$OBJECT_NAME.shareStyle")
     }
 }

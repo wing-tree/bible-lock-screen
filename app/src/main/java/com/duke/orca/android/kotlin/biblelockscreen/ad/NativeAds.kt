@@ -59,7 +59,7 @@ object NativeAds {
 
     // 광고를 쉬는지. 설치한 지 GRACE_PERIOD 가 안 지났거나(첫날의 이탈을 줄이려고) 광고 제거를 샀다.
     val isHeld: Boolean
-        get() = System.currentTimeMillis() - installedAt < GRACE_PERIOD || Billing.isAdFree.value
+        get() = System.currentTimeMillis() - installedAt < GRACE_PERIOD || Billing.isPremium.value
 
     // 지금 광고를 보여 줄 수 있는지(SDK 가 켜졌고 쉬는 중이 아니다). 바뀌는 때를 맞춰 화면들이 배너를 붙이거나 뗀다.
     // SDK 가 켜질 때, 쉬는 기간이 끝날 때, 광고 제거를 사거나 환불받을 때, 잠금화면을 열 때 다시 잰다.
@@ -142,7 +142,7 @@ object NativeAds {
         if (graceLeft > 0) handler.postDelayed({ refresh() }, graceLeft)
 
         // 광고 제거를 사면 받아 둔 광고를 버리고 멈추고, 환불받으면 다시 켠다. 처음 값도 여기로 와서 SDK 를 켠다.
-        scope.launch { Billing.isAdFree.collect { refresh() } }
+        scope.launch { Billing.isPremium.collect { refresh() } }
     }
 
     // 광고 제거를 산 채로는 SDK 를 켜지 않는다.
@@ -178,7 +178,7 @@ object NativeAds {
     // 광고를 보여 줄 수 있는지 다시 재고, 할 수 있으면 받고 없으면 멈춘다.
     private fun refresh() {
         if (enabled.not()) return
-        if (Billing.isAdFree.value.not()) startSdk()
+        if (Billing.isPremium.value.not()) startSdk()
 
         val available = isInitialized && isHeld.not()
 

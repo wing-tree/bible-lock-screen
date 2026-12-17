@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="StoreLink">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/height_48dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/accent_text</item>
+        <item name="android:textSize">@dimen/text_size_14dp</item>
+    </style>
+</resources>

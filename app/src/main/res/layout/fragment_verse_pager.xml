@@ -103,6 +103,17 @@
                         android:textColor="@color/white"
                         android:textSize="32dp"
                         tools:text="Fri, January 1" />
+
+                    <!-- 후원한 사람에게만 보이는 작은 하트. -->
+                    <ImageView
+                        android:id="@+id/image_view_supporter"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginTop="@dimen/margin_4dp"
+                        android:contentDescription="@string/supporter"
+                        android:src="@drawable/ic_round_favorite_24"
+                        android:visibility="gone"
+                        app:tint="@color/premium_gold" />
                 </LinearLayout>
 
                 <!-- 읽기 계획의 오늘의 읽기. 누르면 그 장을 연다. 계획이 없거나 오늘 분량을 마쳤으면 숨긴다. -->

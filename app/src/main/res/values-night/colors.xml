@@ -36,4 +36,9 @@
     <color name="unhighlighted">#61FFFFFF</color>
     <!-- 글자에 쓰는 강조색. 다크 모드는 secondary(보라 200)로 충분히 보인다. -->
     <color name="accent_text">@color/secondary</color>
+
+    <!-- 프리미엄 강조색. 글자에 쓰는 것은 바탕에 맞춰 진하기를 달리한다. -->
+
+    <color name="premium_text">#E3C77A</color>
+    <color name="premium_column">#14E3C77A</color>
 </resources>

@@ -51,6 +51,7 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
     // 앱 글꼴로 다 그리지 못하는 언어(일·중·러·베트남·아랍 등)는 글자마다 글꼴이 섞이지 않게 시스템 세리프로 그린다.
     private val fileName = DataStore.Translation.getFileName(context)
     private val subFileName = DataStore.Translation.getSubFileName(context)
+    private val thirdFileName = DataStore.Translation.getThirdFileName(context)
 
     private var currentFocus: Int = -1
 
@@ -168,10 +169,15 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
                             textViewSubWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, it.size)
                             textViewSubWord.gravity = it.textAlignment
                             textViewSubWord.setLineSpacing(0f, it.lineSpacing)
+
+                            textViewThirdWord.setTextSize(TypedValue.COMPLEX_UNIT_DIP, it.size)
+                            textViewThirdWord.gravity = it.textAlignment
+                            textViewThirdWord.setLineSpacing(0f, it.lineSpacing)
                         }
 
                         textViewWord.useTranslationFont(fileName)
                         textViewSubWord.useTranslationFont(subFileName)
+                        textViewThirdWord.useTranslationFont(thirdFileName)
 
                         textViewVerse.text = verse
 
@@ -198,6 +204,8 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
                         if (item.subWord == null) {
                             textViewSubWord.hide()
                         }
+
+                        textViewThirdWord.isVisible = item.thirdWord != null
 
                         if (currentFocus.`is`(position)) {
                             updates += optionsMenuBar.bind(item, from)
@@ -238,10 +246,12 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
             val to = item.highlightColor
             val word = item.word.hyphenated(Translation.bodyTypeface(fileName) == null)
             val subWord = item.subWord?.hyphenated(Translation.bodyTypeface(subFileName) == null)
+            val thirdWord = item.thirdWord?.hyphenated(Translation.bodyTypeface(thirdFileName) == null)
 
             if (from == to) {
                 textViewWord.setHighlight(shown(to), word)
                 subWord?.let { textViewSubWord.setHighlight(shown(to), it) }
+                thirdWord?.let { textViewThirdWord.setHighlight(shown(to), it) }
 
                 return null
             }
@@ -253,15 +263,18 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
 
             textViewWord.setHighlightedText(span, word)
             subWord?.let { textViewSubWord.setHighlightedText(span, it) }
+            thirdWord?.let { textViewThirdWord.setHighlightedText(span, it) }
 
             return { fraction ->
                 span.highlightColor = blend(start, end, fraction)
                 textViewWord.invalidate()
                 textViewSubWord.invalidate()
+                textViewThirdWord.invalidate()
 
                 if (fraction >= 1.0f && to.isZero()) {
                     textViewWord.text = word
                     subWord?.let { textViewSubWord.text = it }
+                    thirdWord?.let { textViewThirdWord.text = it }
                 }
             }
         }
@@ -391,6 +404,7 @@ class WordAdapter(context: Context) : ListAdapter<WordAdapter.AdapterItem, WordA
             val verse: Int,
             val word: String,
             val subWord: String? = null,
+            val thirdWord: String? = null,
             val bookmark: Boolean,
             val favorite: Boolean,
             @ColorInt val highlightColor: Int

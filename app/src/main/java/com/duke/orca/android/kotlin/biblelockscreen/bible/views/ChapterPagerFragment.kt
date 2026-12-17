@@ -95,7 +95,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         get() = arguments?.getBoolean(ARG_MENU) == true
 
     // 지금 그린 번역본. 메뉴로 연 설정에서 번역본을 바꾸고 돌아오면 다시 그린다.
-    private var shownTranslation = BLANK to BLANK
+    private var shownTranslation = Triple(BLANK, BLANK, BLANK)
 
     private val onBackStackChanged = FragmentManager.OnBackStackChangedListener {
         if (view == null) return@OnBackStackChangedListener
@@ -331,7 +331,10 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
 
             if (subFileName.isNotBlank()) {
                 textViewSubTranslation.show()
-                textViewSubTranslation.text = Translation.findNameByFileName(subFileName)
+                textViewSubTranslation.text =
+                    listOf(subFileName, DataStore.Translation.getThirdFileName(requireContext()))
+                        .filter { it.isNotBlank() }
+                        .joinToString(" · ") { Translation.findNameByFileName(it) }
             } else {
                 textViewSubTranslation.hide()
                 textViewSubTranslation.text = BLANK
@@ -566,7 +569,7 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
             R.id.item_settings -> addFragment(SettingsFragment())
             R.id.item_lock_screen -> addFragment(LockScreenSettingsFragment())
             R.id.item_font -> addFragment(FontSettingsFragment())
-            R.id.item_store -> addFragment(StoreFragment())
+            R.id.item_store -> addFragment(StoreFragment.newInstance(StoreFragment.Source.MENU))
             R.id.item_share_the_app -> shareApplication(requireContext())
             R.id.item_write_review -> Review.launchReviewFlow(requireActivity())
         }
@@ -584,8 +587,11 @@ class ChapterPagerFragment : BaseFragment<FragmentChapterPagerBinding>(),
         }
     }
 
-    private fun currentTranslation() =
-        DataStore.Translation.getFileName(requireContext()) to DataStore.Translation.getSubFileName(requireContext())
+    private fun currentTranslation() = Triple(
+        DataStore.Translation.getFileName(requireContext()),
+        DataStore.Translation.getSubFileName(requireContext()),
+        DataStore.Translation.getThirdFileName(requireContext())
+    )
 
     private fun onTranslationChanged() {
         setup(currentBook, currentChapter)

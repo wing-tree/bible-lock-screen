@@ -12,7 +12,7 @@ object ListenQuota {
     const val REWARD_MS = 30 * 60_000L
 
     val isUnlimited: Boolean
-        get() = Billing.isAdFree.value
+        get() = Billing.isPremium.value
 
     fun remainingMs(context: Context): Long {
         if (isUnlimited) return Long.MAX_VALUE

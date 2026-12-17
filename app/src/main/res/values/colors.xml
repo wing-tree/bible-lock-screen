@@ -173,4 +173,9 @@
     </integer-array>
     <!-- 성경 듣기에서 지금 읽는 구절의 바탕. -->
     <color name="reading">#29808080</color>
+
+    <!-- 프리미엄 강조색. 글자에 쓰는 것은 바탕에 맞춰 진하기를 달리한다. -->
+    <color name="premium_gold">#E3C77A</color>
+    <color name="premium_text">#8A6A1E</color>
+    <color name="premium_column">#24E3C77A</color>
 </resources>

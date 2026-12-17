@@ -140,7 +140,7 @@ class FragmentContainerActivity : BaseLockScreenActivity(),
         ReadingPlanFragment::class.java.simpleName -> ReadingPlanFragment()
         LockScreenSettingsFragment::class.java.simpleName -> LockScreenSettingsFragment()
         SettingsFragment::class.java.simpleName -> SettingsFragment()
-        StoreFragment::class.java.simpleName -> StoreFragment()
+        StoreFragment::class.java.simpleName -> StoreFragment.newInstance(intent?.getStringExtra(StoreFragment.EXTRA_SOURCE))
         else -> null
     }
 

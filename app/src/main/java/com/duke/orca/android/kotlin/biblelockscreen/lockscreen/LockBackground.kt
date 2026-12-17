@@ -13,12 +13,14 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.view.WindowManager
+import com.duke.orca.android.kotlin.biblelockscreen.application.constants.BLANK
+import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import java.io.File
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 // 잠금화면 배경 사진. 사용자가 사진 선택기로 고른 사진을 원본 비율 그대로 줄여 앱 안에 저장하고,
-// 그릴 때 실제 영역(시스템 바를 뺀 크기, 폴드는 접고 펼친 화면마다)에 맞춰 가운데를 잘라 그린다.
+// 그릴 때 실제 영역(시스템 바 뒤까지 덮는 창 크기, 폴드는 접고 펼친 화면마다)에 맞춰 가운데를 잘라 그린다.
 // 파일이 없으면 기기 배경화면을 그대로 보여 준다. 사진 선택기는 저장소 권한이 필요 없다.
 object LockBackground {
     private const val FILE_NAME = "lock_background.jpg"
@@ -27,7 +29,9 @@ object LockBackground {
 
     fun exists(context: Context) = file(context).exists()
 
+    // 기기 배경화면으로 되돌린다(사진·그림 모두 뗀다).
     fun clear(context: Context) {
+        DataStore.Premium.putScene(context, BLANK)
         file(context).delete()
     }
 
@@ -51,11 +55,15 @@ object LockBackground {
 
         tmp.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 90, it) }
 
-        return tmp.renameTo(file(context))
+        return tmp.renameTo(file(context)).also {
+            if (it) DataStore.Premium.putScene(context, BLANK)
+        }
     }
 
     // IO 스레드에서 부른다.
     fun load(context: Context): Drawable? {
+        LockScene.current(context)?.let { return it.drawable() }
+
         val file = file(context)
 
         if (file.exists().not()) return null

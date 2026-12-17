@@ -10,7 +10,7 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/height_320dp">
+        android:layout_height="400dp">
 
         <TextView
             android:id="@+id/text_view_number1"
@@ -38,19 +38,55 @@
             android:textColor="@color/accent_text"
             android:textSize="@dimen/text_size_16dp"
             android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="@+id/recycler_view_selected"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/text_view_number1"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            android:id="@+id/text_view_number3"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/height_48dp"
+            android:gravity="center"
+            android:paddingStart="@dimen/padding_16dp"
+            android:paddingEnd="@dimen/padding_16dp"
+            android:text="3"
+            android:textColor="@color/accent_text"
+            android:textSize="@dimen/text_size_16dp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_view_number2"
             tools:ignore="HardcodedText" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view_selected"
             android:layout_width="0dp"
-            android:layout_height="@dimen/height_96dp"
+            android:layout_height="144dp"
             android:overScrollMode="never"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/text_view_number1"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- 무료면 셋째 자리에 프리미엄 안내. 누르면 프리미엄 화면을 연다. -->
+        <TextView
+            android:id="@+id/text_view_add_third"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/height_48dp"
+            android:background="?attr/selectableItemBackground"
+            android:drawablePadding="@dimen/padding_8dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="@dimen/padding_12dp"
+            android:paddingEnd="@dimen/padding_16dp"
+            android:text="@string/add_third_translation"
+            android:textColor="@color/premium_text"
+            android:textSize="@dimen/text_size_16dp"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_round_lock_24"
+            app:drawableTint="@color/premium_text"
+            app:layout_constraintBottom_toBottomOf="@+id/recycler_view_selected"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
         <include
             android:id="@+id/divider"

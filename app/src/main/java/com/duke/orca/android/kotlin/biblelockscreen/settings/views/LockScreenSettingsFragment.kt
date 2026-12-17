@@ -15,8 +15,12 @@ import com.duke.orca.android.kotlin.biblelockscreen.base.LinearLayoutManagerWrap
 import com.duke.orca.android.kotlin.biblelockscreen.base.views.PreferenceFragment
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
 import com.duke.orca.android.kotlin.biblelockscreen.lockscreen.LockBackground
+import com.duke.orca.android.kotlin.biblelockscreen.lockscreen.LockScene
 import com.duke.orca.android.kotlin.biblelockscreen.lockscreen.service.LockScreenService
 import com.duke.orca.android.kotlin.biblelockscreen.settings.adapters.PreferenceAdapter.AdapterItem
+import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
+import com.duke.orca.android.kotlin.biblelockscreen.store.Thumbnail
+import com.duke.orca.android.kotlin.biblelockscreen.store.showThumbnailPicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -178,24 +182,47 @@ class LockScreenSettingsFragment : PreferenceFragment(),
     }
 
     private fun backgroundSummary() = getString(
-        if (LockBackground.exists(requireContext())) R.string.lock_background_photo else R.string.lock_background_wallpaper
+        LockScene.current(requireContext())?.nameResId
+            ?: if (LockBackground.exists(requireContext())) R.string.lock_background_photo else R.string.lock_background_wallpaper
     )
 
-    // 기기 배경화면으로 되돌리거나 사진을 고른다.
+    // 기기 배경화면으로 되돌리거나, 앱이 그린 그림이나 사진을 고른다.
     private fun showBackgroundDialog() {
-        val items = arrayOf(getString(R.string.lock_background_wallpaper), getString(R.string.lock_background_pick))
+        val items = arrayOf(
+            getString(R.string.lock_background_wallpaper),
+            getString(R.string.lock_background_pick),
+            getString(R.string.lock_background_scenes)
+        )
 
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.lock_background)
             .setItems(items) { _, which ->
-                if (which == 0) {
-                    LockBackground.clear(requireContext())
-                    preferenceAdapter.updateSummary(Id.BACKGROUND, backgroundSummary())
-                } else {
-                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                when (which) {
+                    0 -> {
+                        LockBackground.clear(requireContext())
+                        preferenceAdapter.updateSummary(Id.BACKGROUND, backgroundSummary())
+                    }
+                    1 -> pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    else -> showScenes()
                 }
             }
             .show()
+    }
+
+    private fun showScenes() {
+        val context = requireContext()
+        val current = LockScene.current(context)
+
+        showThumbnailPicker(context, getString(R.string.lock_background_scenes), "9:16", LockScene.entries.map { scene ->
+            Thumbnail(getString(scene.nameResId), scene.drawable(), scene.isLocked, scene == current) {
+                if (scene.isLocked) {
+                    StoreFragment.open(context, StoreFragment.Source.BACKGROUND)
+                } else {
+                    DataStore.Premium.putScene(context, scene.name)
+                    preferenceAdapter.updateSummary(Id.BACKGROUND, backgroundSummary())
+                }
+            }
+        })
     }
 
     private fun bind() {

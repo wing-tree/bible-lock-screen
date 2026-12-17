@@ -8,6 +8,8 @@ import com.duke.orca.android.kotlin.biblelockscreen.application.`is`
 import com.duke.orca.android.kotlin.biblelockscreen.application.not
 import com.duke.orca.android.kotlin.biblelockscreen.bible.models.datamodels.Translation
 import com.duke.orca.android.kotlin.biblelockscreen.datastore.DataStore
+import com.duke.orca.android.kotlin.biblelockscreen.store.Billing
+import com.duke.orca.android.kotlin.biblelockscreen.store.StoreFragment
 import java.util.*
 
 class TranslationSelectionDialogViewModel(application: Application) : AndroidViewModel(application) {
@@ -24,6 +26,10 @@ class TranslationSelectionDialogViewModel(application: Application) : AndroidVie
 
     val currentFileName = DataStore.Translation.getFileName(application)
     val currentSubFileName = DataStore.Translation.getSubFileName(application)
+    val currentThirdFileName = DataStore.Translation.getThirdFileName(application)
+
+    // 나란히 볼 수 있는 번역본 수.
+    val limit = if (Billing.isPremium.value) StoreFragment.PREMIUM_TRANSLATIONS else StoreFragment.FREE_TRANSLATIONS
 
     init {
         // 언어별로 묶여 보인다(TranslationAdapter). 언어 묶음은 처음 나온 차례대로.
@@ -45,7 +51,7 @@ class TranslationSelectionDialogViewModel(application: Application) : AndroidVie
             Translation.FileName.VIETNAMESE_CADMAN,
             Translation.FileName.ARABIC_VAN_DYCK
         ).map {
-            Translation.createFromFileName(it, it == currentFileName || it == currentSubFileName)
+            Translation.createFromFileName(it, it in listOf(currentFileName, currentSubFileName, currentThirdFileName))
         }
 
         val selectedItems = mutableListOf<Translation.Model>()
@@ -58,6 +64,10 @@ class TranslationSelectionDialogViewModel(application: Application) : AndroidVie
             selectedItems.add(it)
         }
 
+        items.find { it.fileName.`is`(currentThirdFileName) }?.let {
+            selectedItems.add(it)
+        }
+
         _items.value = items
         _selectedItems.value = selectedItems
     }
@@ -66,7 +76,7 @@ class TranslationSelectionDialogViewModel(application: Application) : AndroidVie
         val items = items.value?.toMutableList() ?: return
         val selectedItems = selectedItems.value?.toMutableList() ?: mutableListOf()
 
-        if (selectedItemCount > 1) {
+        if (selectedItemCount >= limit) {
             with(selectedItems.removeAt(0)) {
                 val index = items.indexOf(this)
 
